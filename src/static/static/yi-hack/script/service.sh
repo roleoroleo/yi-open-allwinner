@@ -235,11 +235,11 @@ start_rtsp()
                 $RTSP_DAEMON $RTSP_USE_SLOT -m $MODEL_SUFFIX -r both $RTSP_STI $RTSP_AUDIO_OPTION $P_RTSP_PORT $RTSP_USER $RTSP_PASSWORD $RTSP_AUDIO_BC &
             fi
         fi
+    fi
 
-        WD_COUNT=$(ps | grep wd.sh | grep -v grep | grep -c ^)
-        if [ $WD_COUNT -eq 0 ]; then
-            $YI_HACK_PREFIX/script/wd.sh >/dev/null 2>&1 &
-        fi
+    WD_COUNT=$(ps | grep wd.sh | grep -v grep | grep -c ^)
+    if [ $WD_COUNT -eq 0 ]; then
+        $YI_HACK_PREFIX/script/wd.sh >/dev/null 2>&1 &
     fi
 }
 
@@ -463,10 +463,10 @@ fi
 
 NAME=$1
 ACTION=$2
-if [ $# -eq 3 ]; then
+if [ $# -ge 3 ]; then
     PARAM1=$3
 fi
-if [ $# -eq 4 ]; then
+if [ $# -ge 4 ]; then
     PARAM2=$4
 fi
 
@@ -482,7 +482,6 @@ if [ "$ACTION" == "start" ] ; then
     elif [ "$NAME" == "ftpd" ]; then
         start_ftpd $PARAM1
     elif [ "$NAME" == "mqtt" ]; then
-        # record names the folders in local time: mqttv4 reads them the same way
         if [ "$(ps_program mqttv4)" == "started" ]; then
             echo "mqttv4 already running"
         else
@@ -491,16 +490,14 @@ if [ "$ACTION" == "start" ] ; then
     elif [ "$NAME" == "mqtt-config" ]; then
         mqtt-config > /dev/null &
     elif [ "$NAME" == "record" ]; then
-        # ours (record/), configured by system.json
         LD_LIBRARY_PATH=/lib:/usr/lib $YI_HACK_PREFIX/bin/record > /tmp/record.log 2>&1 &
     elif [ "$NAME" == "all" ]; then
         start_rtsp
-        start_onvif
+        start_onvif null
         start_wsdd
-        start_ftpd
+        start_ftpd null
         mqttv4 -t local > /dev/null &
         mqtt-config > /dev/null &
-        # ours (record/), configured by system.json
         LD_LIBRARY_PATH=/lib:/usr/lib $YI_HACK_PREFIX/bin/record > /tmp/record.log 2>&1 &
     fi
 elif [ "$ACTION" == "stop" ] ; then
@@ -522,7 +519,7 @@ elif [ "$ACTION" == "stop" ] ; then
         stop_rtsp
         stop_onvif
         stop_wsdd
-        stop_ftpd
+        stop_ftpd null
         killall mqtt-config
         killall mqttv4
         killall record

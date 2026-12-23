@@ -15,8 +15,8 @@ fi
 
 NAME="none"
 ACTION="none"
-PARAM1="none"
-PARAM2="none"
+PARAM1="null"
+PARAM2="null"
 RES=""
 
 for I in 1 2 3 4
