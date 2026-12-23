@@ -14,15 +14,12 @@ INTERVAL=10
 AVD_SEEN=no
 CPU_SAMPLED=no
 
-# Give the services time to start. The wait is here and not in service.sh, so that
-# "rtsp start" and "rtsp stop" see wd.sh during it too
+# Give the services time to start.
 sleep 30
 
 . /tmp/sd/yi-hack/script/avd_get.sh
 conf_load system rtsp
 
-
-# Write a watchdog message to LOG_FILE and, when remote syslog is on, to syslog
 log()
 {
     echo "$(date +'%Y-%m-%d %H:%M:%S') - $1" >> $LOG_FILE
@@ -66,7 +63,6 @@ read_switch_on()
 scan_processes()
 {
     PID_RRTSPSERVER=""
-    PID_H264GRABBER=""
     PID_GO2RTC=""
     PID_AVD=""
     PID_MQTTV4=""
@@ -74,7 +70,6 @@ scan_processes()
         { read -r C < $P/comm; } 2>/dev/null || continue
         case "$C" in
             rRTSPServer) PID_RRTSPSERVER=${P#/proc/} ;;
-            h264grabber) PID_H264GRABBER=${P#/proc/} ;;
             go2rtc) PID_GO2RTC=${P#/proc/} ;;
             avd) PID_AVD=${P#/proc/} ;;
             mqttv4) PID_MQTTV4=${P#/proc/} ;;
@@ -174,14 +169,13 @@ check_rtsp()
     fi
 }
 
+# h264grabber is not checked: go2rtc runs it only while a client is connected
 check_rtsp_go2rtc()
 {
     read_switch_on
     if [[ "$CONF_VAL" == "yes" ]] ; then
         #  echo "$(date +'%Y-%m-%d %H:%M:%S') - Checking RTSP process..." >> $LOG_FILE
         count_rtsp_sockets
-        CPU1=$PID_H264GRABBER
-        CPU2=$PID_GO2RTC
 
         if [ $LISTEN -eq 0 ]; then
             log "Restarting rtsp process"
@@ -189,7 +183,7 @@ check_rtsp_go2rtc()
             killall -q h264grabber
             sleep 1
             restart_rtsp
-        elif [ "$CPU1" == "" ] || [ "$CPU2" == "" ]; then
+        elif [ "$PID_GO2RTC" == "" ]; then
             log "No running processes, restarting..."
             killall -q go2rtc
             killall -q h264grabber
