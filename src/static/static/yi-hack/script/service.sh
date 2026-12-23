@@ -71,9 +71,6 @@ init_config()
     if conf_true rtsp enable ; then
         if [[ $(conf_get rtsp alt) == "go2rtc" ]] ; then
             RTSP_DAEMON="go2rtc"
-            if [ ! -f /tmp/sd/yi-hack/bin/go2rtc ]; then
-                RTSP_DAEMON="rRTSPServer"
-            fi
         else
             RTSP_DAEMON="rRTSPServer"
         fi
