@@ -97,7 +97,8 @@ def conv($e; $v):
       (($v | tostring | gsub(","; ".") | tonumber?) // null) as $n
       | if $n == null or ($e.t == "int" and $n != ($n | floor)) or $n < $e.min or $n > $e.max then null else $n end
     elif $e.t == "enum" then ($v | tostring) as $s | if ($e.v | index($s)) != null then $s else null end
-    elif $e.t == "str" then ($v | tostring | gsub("[\n\t]"; " ")) as $s | if ($s | length) <= ($e.max // 128) then $s else null end
+    elif $e.t == "str" then ($v | tostring | gsub("[\n\t]"; " ")) as $s
+      | if ($s | length) <= ($e.max // 128) and ($s | test($e.re // "")) then $s else null end
     elif $e.t == "text" then ($v | tostring) as $s | if ($s | length) <= 4096 then $s else null end
     elif $e.t == "ip" then
       ($v | tostring) as $s
@@ -112,14 +113,22 @@ def conv($e; $v):
       | if $s | IN("1", "2", "3", "4", "5", "6", "10", "15", "20", "30", "60", "120", "180", "240", "360", "1440") then $s
         elif ($s | test("^1440\\+[0-9]{1,4}$")) and ($s[5:] | tonumber) <= 1440 then $s else null end
     else null end;
+# result of setkeys: the keys $ks of $in all rejected, with the values of $old
+def undo($old; $in; $ks):
+  .rejected += ([$in | keys[] | select(IN($ks[]))] - .rejected)
+  | .doc |= reduce ($ks[] | split(".")) as $p (.;
+      ($old | getpath($p)) as $o | if $o == null then delpaths([$p]) else setpath($p; $o) end);
 # $in {"key": value} on system.json (.), with the keys of the pages $pages:
 # {doc: new system.json, rejected: [keys], hup: true if a "hup" key changed,
 #  host: new hostname or null, off: true if camera.power changed to false}
-# osd.time_position and osd.position in the same corner: both rejected, as before
+# osd.time_position and osd.position in the same corner: both rejected, as before.
+# system.username and system.password: one not valid, both rejected (a new user name
+# without its password would leave RTSP open).
 def setkeys($t; $pages; $in):
   ([$pages[] as $p | ($t[$p] // [])[]] | map({(.k): .}) | add // {}) as $ent
   | . as $old
   | ["osd.time_position", "osd.position"] as $pos
+  | ["system.username", "system.password"] as $cred
   | reduce ($in | to_entries[]) as $i ({doc: ., rejected: [], hup: false, host: null, off: false};
       $ent[$i.key] as $e
       | (if $e == null then null else conv($e; $i.value) end) as $v
@@ -132,10 +141,9 @@ def setkeys($t; $pages; $in):
         end)
   | if any($pos[]; . as $k | $in | has($k))
        and (.doc | (.osd.time_position // "upper-left") == (.osd.position // "upper-right")) then
-      .rejected += ([$in | keys[] | select(IN($pos[]))] - .rejected)
-      | .doc |= reduce ($pos[] | split(".")) as $p (.;
-          ($old | getpath($p)) as $o | if $o == null then delpaths([$p]) else setpath($p; $o) end)
-    else . end;
+      undo($old; $in; $pos)
+    else . end
+  | if any(.rejected[]; IN($cred[])) then undo($old; $in; $cred) else . end;
 '
 
 # Defaults (sync), PTZ presets and the sections for the scripts (shell)

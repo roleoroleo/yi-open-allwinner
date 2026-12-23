@@ -80,6 +80,7 @@
                                     <input class="u-full-width" type="text" data-key="system.username"/>
                                     <span class="switch-description">
                                         Username to access RTSP, ONVIF and HTTP (default empty).<br/>
+                                        Up to 64 characters. Not allowed: spaces, accented letters and &quot; # % / : ? @ \<br/>
                                         <span class="strong">Applied after a reboot.</span>
                                     </span>
                                 </td>
@@ -90,7 +91,7 @@
                                     <input class="u-full-width" type="password" data-key="system.password"/>
                                     <span class="switch-description">
                                         Password to access RTSP, ONVIF and HTTP (default empty).<br/>
-                                        Allowed special chars: \ | ! &quot; $ % &amp; / ( ) &apos; ? ^ [ ] @ &lt; &gt; , ; . : - _ *<br/>
+                                        Up to 64 characters. Not allowed: spaces, accented letters and &quot; # % / : ? @ \<br/>
                                         <span class="strong">Applied after a reboot.</span>
                                     </span>
                                 </td>
@@ -101,7 +102,7 @@
                                     <input class="u-full-width" type="password" data-key="system.ssh_password"/>
                                     <span class="switch-description">
                                         Password for SSH, Telnet and FTP root user (default empty).<br/>
-                                        Allowed special chars: \ | ! &quot; $ % &amp; / ( ) &apos; ? ^ [ ] @ &lt; &gt; , ; . : - _ *<br/>
+                                        Up to 100 characters.<br/>
                                         <span class="strong">Applied after a reboot.</span>
                                     </span>
                                 </td>
@@ -137,7 +138,7 @@
                                 <td>
                                     <input class="u-full-width" type="password" placeholder="" id="WIFI_PASSWORD"/>
                                     <span class="switch-description">
-                                        Password of the Wi-Fi network.
+                                        Password of the Wi-Fi network (WPA, 8 to 63 characters).
                                         <span id="wifi-key-saved"></span>
                                     </span>
                                 </td>

@@ -68,7 +68,7 @@ APP.system = (function($) {
                     if (!response || !response.error) {
                         saveStatusElem.text("Not saved, generic error.");
                     } else if (response.error == "true") {
-                        saveStatusElem.text("Not saved, passwords don't match.");
+                        saveStatusElem.text("Not saved, " + (response.message || "generic error") + ".");
                     } else {
                         saveStatusElem.text("Saved");
                     }

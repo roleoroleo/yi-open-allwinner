@@ -11,7 +11,8 @@
 #   wifi.sh?action=save    POST {"WIFI_ESSID","WIFI_PASSWORD","WIFI_PASSWORD2"}:
 #                          writes SSID and key to mtdblock6 or mtdblock7
 #                          (configure_wifi.sh), used at the next boot; with both
-#                          passwords empty the saved key is kept
+#                          passwords empty the saved key is kept. Not saved:
+#                          {"error":"true","message":"reason"}
 
 removedoublequotes(){
   echo "$(sed 's/^"//g;s/"$//g')"
@@ -118,23 +119,30 @@ elif [ "$ACTION" == "save" ]; then
         PWD2=$PWD
     fi
 
-    if [ -n "$SSID" ] && [ -n "$PWD" ] && [ "$PWD" == "$PWD2" ]; then
+    MESSAGE=""
+    if [ "$PWD" != "$PWD2" ]; then
+        MESSAGE="passwords don't match"
+    else
         echo "wifi_ssid=$SSID" > /tmp/configure_wifi.cfg
         echo "wifi_psk=$PWD" >> /tmp/configure_wifi.cfg
-        $YI_HACK_PREFIX/script/configure_wifi.sh > /dev/null 2>&1
+        if ! OUT=$($YI_HACK_PREFIX/script/configure_wifi.sh 2> /dev/null); then
+            MESSAGE=$(echo "$OUT" | sed -n 's/^error: //p')
+            [ -n "$MESSAGE" ] || MESSAGE="generic error"
+        fi
         sleep 1
         rm -f /tmp/configure_wifi.cfg
+    fi
 
+    if [ -z "$MESSAGE" ]; then
         printf "Content-type: application/json\r\n\r\n"
         printf "{\n"
         printf "\"%s\":\"%s\"\\n" "error" "false"
         printf "}"
     else
-        rm -f /tmp/configure_wifi.cfg
-
         printf "Content-type: application/json\r\n\r\n"
         printf "{\n"
-        printf "\"%s\":\"%s\"\\n" "error" "true"
+        printf "\"%s\":\"%s\",\n" "error" "true"
+        printf "\"%s\":\"%s\"\n" "message" "$MESSAGE"
         printf "}"
     fi
 

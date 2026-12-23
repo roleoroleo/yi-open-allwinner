@@ -55,13 +55,6 @@ else
     MQTT_CLIENT_KEY=""
 fi
 
-if [ ! -z "$MQTT_USER" ]; then
-    MQTT_USER="-u $MQTT_USER"
-fi
-
-if [ ! -z "$MQTT_PASSWORD" ]; then
-    MQTT_PASSWORD="-w $MQTT_PASSWORD"
-fi
 if [ ! -z "$MQTT_CLIENT_ID" ]; then
     MQTT_CLIENT_ID="-i $MQTT_CLIENT_ID"_conf2mqtt
 fi
@@ -75,6 +68,6 @@ case "$PAGE" in
 esac
 sh $AVD_CONF page "$PAGE" 2> /dev/null | jq -r 'to_entries[] | select(.key | test("password|user") | not) | "\(.key)=\(.value | tostring | gsub("\n"; "\\n"))"' |
 while IFS='=' read -r key val ; do
-    $YI_HACK_PREFIX/bin/mqtt-pub -T -h "$MQTT_IP" -p "$MQTT_PORT" $MQTT_CLIENT_ID $MQTT_USER $MQTT_PASSWORD $MQTT_TLS $MQTT_CA_CERT $MQTT_CLIENT_CERT $MQTT_CLIENT_KEY -n "$MQTT_PREFIX/stat/$PAGE/$key" -m "$val" -r
+    $YI_HACK_PREFIX/bin/mqtt-pub -T -h "$MQTT_IP" -p "$MQTT_PORT" $MQTT_CLIENT_ID ${MQTT_USER:+-u "$MQTT_USER"} ${MQTT_PASSWORD:+-w "$MQTT_PASSWORD"} $MQTT_TLS $MQTT_CA_CERT $MQTT_CLIENT_CERT $MQTT_CLIENT_KEY -n "$MQTT_PREFIX/stat/$PAGE/$key" -m "$val" -r
     sleep 0.1
 done
