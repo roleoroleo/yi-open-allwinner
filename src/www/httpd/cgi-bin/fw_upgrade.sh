@@ -137,8 +137,7 @@ elif [ "$VAL" == "upgrade" ] ; then
         rm -f /tmp/sd/.fw_upgrade.list
         upgrade_failed "Firmware file is corrupted."
     fi
-    if ! grep -q "^yi-hack/fw_upgrade_in_progress$" /tmp/sd/.fw_upgrade.list || \
-       ! grep -q "^yi-hack/model_suffix$" /tmp/sd/.fw_upgrade.list; then
+    if ! grep -q "^yi-hack/model_suffix$" /tmp/sd/.fw_upgrade.list; then
         rm -f /tmp/sd/.fw_upgrade.list
         upgrade_failed "Firmware file is not valid."
     fi
