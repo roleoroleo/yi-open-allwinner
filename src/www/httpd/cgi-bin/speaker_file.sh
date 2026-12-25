@@ -34,6 +34,7 @@ do
 done
 
 if ! $(validateNumber $VOLDB); then
+    printf "Content-type: application/json\r\n\r\n"
     printf "{\n"
     printf "\"%s\":\"%s\",\\n" "error" "true"
     printf "\"%s\":\"%s\"\\n" "description" "Invalid volume"
@@ -45,17 +46,23 @@ fi
 GAIN=$(awk -v d="$VOLDB" 'BEGIN { g = int(100 * exp(d / 20 * log(10)) + 0.5); print (g < 1 ? 1 : (g > 800 ? 800 : g)) }')
 
 read -r POST_DATA
+# the text for the JSON of the reply
+JSON_TEXT="$(echo "$POST_DATA" | tr -d '\000-\037' | sed 's/\\/\\\\/g;s/"/\\"/g')"
+# only a file of FILE_PATH
+case "$POST_DATA" in
+    */*) POST_DATA="" ;;
+esac
 
 printf "Content-type: application/json\r\n\r\n"
 
-if [ -f $FILE_PATH$POST_DATA ] && [ -S $TALKD_SOCKET ]; then
+if [ -f "$FILE_PATH$POST_DATA" ] && [ -S $TALKD_SOCKET ]; then
     # talkd reads the file and mixes it with the other sounds; wait for the end
-    talkd -f $FILE_PATH$POST_DATA -g $GAIN > /dev/null 2>&1
+    talkd -f "$FILE_PATH$POST_DATA" -g $GAIN > /dev/null 2>&1
 
     if [ $? -eq 0 ]; then
         printf "{\n"
         printf "\"%s\":\"%s\",\\n" "error" "false"
-        printf "\"%s\":\"%s\"\\n" "description" "$POST_DATA"
+        printf "\"%s\":\"%s\"\\n" "description" "$JSON_TEXT"
         printf "}"
     else
         printf "{\n"
@@ -64,7 +71,7 @@ if [ -f $FILE_PATH$POST_DATA ] && [ -S $TALKD_SOCKET ]; then
         printf "}"
     fi
 else
-    if [ ! -f $FILE_PATH$POST_DATA ]; then
+    if [ ! -f "$FILE_PATH$POST_DATA" ]; then
         printf "{\n"
         printf "\"%s\":\"%s\",\\n" "error" "true"
         printf "\"%s\":\"%s\"\\n" "description" "File not found"
