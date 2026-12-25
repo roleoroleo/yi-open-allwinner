@@ -8,19 +8,19 @@ HV=${HOMEVER:0:2}
 validateRecDir()
 {
     if [ "${#1}" != "14" ]; then
-        DIR = "none"
+        DIR="none"
     fi
     if [ "Y${1:4:1}" != "YY" ] ; then
-        DIR = "none"
+        DIR="none"
     fi
     if [ "M${1:7:1}" != "MM" ] ; then
-        DIR = "none"
+        DIR="none"
     fi
     if [ "D${1:10:1}" != "DD" ] ; then
-        DIR = "none"
+        DIR="none"
     fi
     if [ "H${1:13:1}" != "HH" ] ; then
-        DIR = "none"
+        DIR="none"
     fi
 }
 
@@ -44,13 +44,13 @@ DIR="none"
 CONF="$(echo $QUERY_STRING | cut -d'=' -f1)"
 VAL="$(echo $QUERY_STRING | cut -d'=' -f2)"
 
-if [ "$CONF" == "dirname" ]; then
+if [ "$CONF" = "dirname" ]; then
      DIR=$VAL
 fi
 
 validateRecDir $DIR
 
-if [ "$DIR" == "none" ] ; then
+if [ "$DIR" = "none" ] ; then
     printf "Content-type: application/json\r\n\r\n"
     printf "{\n"
     printf "\"%s\":\"%s\"\\n" "error" "true"
@@ -86,7 +86,7 @@ for f in $FILES; do
     EV=""
     CODE=""
     t="$f"
-    if [ ${#f} == 14 ]; then
+    if [ ${#f} = 14 ]; then
         CODE="${f:0:2}"
         # 1st letter: the event; 2nd: D first file of the event, C the next
         # ones (split at the minutes); CR mode always
@@ -100,7 +100,7 @@ for f in $FILES; do
             C) EV="Continuous" ;;
             *) EV="${f:0:2}" ;;
         esac
-        if [ "${f:1:1}" == "C" ] && [ "${f:0:1}" != "C" ]; then
+        if [ "${f:1:1}" = "C" ] && [ "${f:0:1}" != "C" ]; then
             EV="$EV continuation"
         fi
         EV="$EV"
@@ -113,7 +113,7 @@ for f in $FILES; do
     printf "\"%s\":\"%s\",\n" "filename" "$f"
     printf "\"%s\":\"%s\",\n" "code" "$CODE"
     printf "\"%s\":\"%s\"\n" "thumbfilename" "$thumbbasename"
-    if [ "$IDX" == "$COUNT" ]; then
+    if [ "$IDX" = "$COUNT" ]; then
         printf "}\n"
     else
         printf "},\n"
