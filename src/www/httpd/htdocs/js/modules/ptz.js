@@ -115,6 +115,7 @@ APP.ptz = (function($) {
             },
             success: function(data) {
                 $(button).attr("disabled", false);
+                if (data.error == "true") alert(data.message || "Error");
                 window.location.reload();
             }
         });
@@ -132,6 +133,7 @@ APP.ptz = (function($) {
             },
             success: function(data) {
                 $(button).attr("disabled", false);
+                if (data.error == "true") alert(data.message || "Error");
                 window.location.reload();
             }
         });
@@ -149,6 +151,7 @@ APP.ptz = (function($) {
             },
             success: function(data) {
                 $(button).attr("disabled", false);
+                if (data.error == "true") alert(data.message || "Error");
                 window.location.reload();
             }
         });
