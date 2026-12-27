@@ -57,7 +57,6 @@ typedef void(*func_ptr_t)(void* arg);
 func_ptr_t *ipc_callbacks;
 
 int exit_main = 0;
-int last_alarm = -1;
 
 int ipc_init()
 {
@@ -205,6 +204,31 @@ int parse_message(char *msg, ssize_t len)
         handle_ipc_motion_generic(IPC_MSG_SOUND_DETECTION);
         return 0;
     }
+    else if((len >= sizeof(IPC_AI_PERSON_DETECTION_STOP_C) - 1) && (memcmp(msg, IPC_AI_PERSON_DETECTION_STOP_C, sizeof(IPC_AI_PERSON_DETECTION_STOP_C) - 1)==0))
+    {
+        handle_ipc_motion_generic(IPC_MSG_AI_PERSON_DETECTION_STOP);
+        return 0;
+    }
+    else if((len >= sizeof(IPC_AI_ANIMAL_DETECTION_STOP_C) - 1) && (memcmp(msg, IPC_AI_ANIMAL_DETECTION_STOP_C, sizeof(IPC_AI_ANIMAL_DETECTION_STOP_C) - 1)==0))
+    {
+        handle_ipc_motion_generic(IPC_MSG_AI_ANIMAL_DETECTION_STOP);
+        return 0;
+    }
+    else if((len >= sizeof(IPC_AI_VEHICLE_DETECTION_STOP_C) - 1) && (memcmp(msg, IPC_AI_VEHICLE_DETECTION_STOP_C, sizeof(IPC_AI_VEHICLE_DETECTION_STOP_C) - 1)==0))
+    {
+        handle_ipc_motion_generic(IPC_MSG_AI_VEHICLE_DETECTION_STOP);
+        return 0;
+    }
+    else if((len >= sizeof(IPC_BABY_CRYING_STOP) - 1) && (memcmp(msg, IPC_BABY_CRYING_STOP, sizeof(IPC_BABY_CRYING_STOP) - 1)==0))
+    {
+        handle_ipc_motion_generic(IPC_MSG_BABY_CRYING_STOP);
+        return 0;
+    }
+    else if((len >= sizeof(IPC_SOUND_DETECTION_STOP) - 1) && (memcmp(msg, IPC_SOUND_DETECTION_STOP, sizeof(IPC_SOUND_DETECTION_STOP) - 1)==0))
+    {
+        handle_ipc_motion_generic(IPC_MSG_SOUND_DETECTION_STOP);
+        return 0;
+    }
     handle_ipc_unrecognized();
 
     return 0;
@@ -311,16 +335,6 @@ void signal_handler(int signal)
     exit_main = 1;
 }
 
-void *sound_stop_thread(void *arg)
-{
-    int i;
-
-    sleep(60);
-    remove(FILE_SOUND_DETECTION);
-
-    return NULL;
-}
-
 void process_event(int *alarm)
 {
     FILE *fp;
@@ -378,34 +392,26 @@ void process_event(int *alarm)
                 return;
             }
             fclose(fp);
-
-            pthread_t sound_stop_pthread;
-            pthread_create(&sound_stop_pthread, NULL, sound_stop_thread, NULL);
-            pthread_detach(sound_stop_pthread);
             break;
         case IPC_MSG_MOTION_STOP:
-            switch (last_alarm) {
-                case IPC_MSG_MOTION_START:
-                    remove(FILE_MOTION_START);
-                    break;
-                case IPC_MSG_AI_PERSON_DETECTION:
-                    remove(FILE_AI_PERSON_DETECTION);
-                    break;
-                case IPC_MSG_AI_ANIMAL_DETECTION:
-                    remove(FILE_AI_ANIMAL_DETECTION);
-                    break;
-                case IPC_MSG_AI_VEHICLE_DETECTION:
-                    remove(FILE_AI_VEHICLE_DETECTION);
-                    break;
-                case IPC_MSG_BABY_CRYING:
-                    remove(FILE_BABY_CRYING);
-                    break;
-            }
+            remove(FILE_MOTION_START);
+            break;
+        case IPC_MSG_AI_PERSON_DETECTION_STOP:
+            remove(FILE_AI_PERSON_DETECTION);
+            break;
+        case IPC_MSG_AI_ANIMAL_DETECTION_STOP:
+            remove(FILE_AI_ANIMAL_DETECTION);
+            break;
+        case IPC_MSG_AI_VEHICLE_DETECTION_STOP:
+            remove(FILE_AI_VEHICLE_DETECTION);
+            break;
+        case IPC_MSG_BABY_CRYING_STOP:
+            remove(FILE_BABY_CRYING);
+            break;
+        case IPC_MSG_SOUND_DETECTION_STOP:
+            remove(FILE_SOUND_DETECTION);
             break;
     }
-
-    if (*alarm != IPC_MSG_SOUND_DETECTION)
-        last_alarm = *alarm;
 
     if (*alarm == IPC_MSG_MOTION_STOP) {
         fprintf(stderr, "CALLBACK MOTION %d STOP\n", *alarm);
@@ -570,6 +576,11 @@ int main(int argc, char **argv)
     ipc_set_callback(IPC_MSG_AI_VEHICLE_DETECTION, &callback_motion_generic);
     ipc_set_callback(IPC_MSG_BABY_CRYING, &callback_motion_generic);
     ipc_set_callback(IPC_MSG_SOUND_DETECTION, &callback_motion_generic);
+    ipc_set_callback(IPC_MSG_AI_PERSON_DETECTION_STOP, &callback_motion_generic);
+    ipc_set_callback(IPC_MSG_AI_ANIMAL_DETECTION_STOP, &callback_motion_generic);
+    ipc_set_callback(IPC_MSG_AI_VEHICLE_DETECTION_STOP, &callback_motion_generic);
+    ipc_set_callback(IPC_MSG_BABY_CRYING_STOP, &callback_motion_generic);
+    ipc_set_callback(IPC_MSG_SOUND_DETECTION_STOP, &callback_motion_generic);
 
     int i;
     while(exit_main != 1) {

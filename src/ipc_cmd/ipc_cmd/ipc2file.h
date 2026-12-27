@@ -27,7 +27,6 @@
 #include <time.h>
 #include <getopt.h>
 #include <mqueue.h>
-#include <pthread.h>
 
 #define IPC_QUEUE_NAME          "/ipc_dispatch"
 #define IPC_MESSAGE_MAX_SIZE    512
@@ -42,6 +41,11 @@
 #define IPC_AI_VEHICLE_DETECTION_C      "\x04\x00\x00\x00\x02\x00\x00\x00\x07\x70\x07\x70\x00\x00\x00\x00"
 #define IPC_BABY_CRYING                 "\x01\x00\x00\x00\x02\x00\x00\x00\x02\x60\x02\x60\x00\x00\x00\x00"
 #define IPC_SOUND_DETECTION             "\x01\x00\x00\x00\x02\x00\x00\x00\x04\x60\x04\x60\x00\x00\x00\x00"
+#define IPC_AI_PERSON_DETECTION_STOP_C  "\x04\x00\x00\x00\x02\x00\x00\x00\x06\x71\x06\x71\x00\x00\x00\x00"
+#define IPC_AI_ANIMAL_DETECTION_STOP_C  "\x04\x00\x00\x00\x02\x00\x00\x00\x08\x71\x08\x71\x00\x00\x00\x00"
+#define IPC_AI_VEHICLE_DETECTION_STOP_C "\x04\x00\x00\x00\x02\x00\x00\x00\x07\x71\x07\x71\x00\x00\x00\x00"
+#define IPC_BABY_CRYING_STOP            "\x01\x00\x00\x00\x02\x00\x00\x00\x03\x60\x03\x60\x00\x00\x00\x00"
+#define IPC_SOUND_DETECTION_STOP        "\x01\x00\x00\x00\x02\x00\x00\x00\x05\x60\x05\x60\x00\x00\x00\x00"
 
 #define PARENT_DIR                      "/tmp/onvif_notify_server"
 #define FILE_MOTION_START               "/tmp/onvif_notify_server/motion_alarm"
@@ -62,6 +66,11 @@ typedef enum
     IPC_MSG_AI_VEHICLE_DETECTION,
     IPC_MSG_BABY_CRYING,
     IPC_MSG_SOUND_DETECTION,
+    IPC_MSG_AI_PERSON_DETECTION_STOP,
+    IPC_MSG_AI_ANIMAL_DETECTION_STOP,
+    IPC_MSG_AI_VEHICLE_DETECTION_STOP,
+    IPC_MSG_BABY_CRYING_STOP,
+    IPC_MSG_SOUND_DETECTION_STOP,
     IPC_MSG_COMMAND,
     IPC_MSG_LAST
 } IPC_MESSAGE_TYPE;
@@ -79,7 +88,6 @@ int daemonize(int flags);
 int check_pid(char *file_name);
 int create_pid(char *file_name);
 void signal_handler(int signal);
-void *sound_stop_thread(void *arg);
 void process_event(int *alarm);
 void callback_motion_generic(void *arg);
 void print_usage(char *progname);
