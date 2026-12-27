@@ -716,20 +716,20 @@ static void handle_config(const char *key, const char *value)
     }
     else if(strcmp(key, "ip")==0)
     {
-        strcpy(conf.host, value);
+        snprintf(conf.host, sizeof(conf.host), "%s", value);
     }
     else if(strcmp(key, "client_id")==0)
     {
-        strcpy(conf.client_id, value);
+        snprintf(conf.client_id, sizeof(conf.client_id), "%s", value);
     }
     else if(strcmp(key, "user")==0)
     {
-        conf.user=malloc((char)strlen(value)+1);
+        conf.user=malloc(strlen(value)+1);
         strcpy(conf.user, value);
     }
     else if(strcmp(key, "password")==0)
     {
-        conf.password=malloc((char)strlen(value)+1);
+        conf.password=malloc(strlen(value)+1);
         strcpy(conf.password, value);
     }
     else if(strcmp(key, "port")==0)
@@ -786,29 +786,29 @@ static void handle_config(const char *key, const char *value)
     }
     else if(strcmp(key, "prefix")==0)
     {
-        conf.mqtt_prefix=malloc((char)strlen(value)+1);
+        conf.mqtt_prefix=malloc(strlen(value)+1);
         strcpy(conf.mqtt_prefix, value);
-        mqttv4_conf.mqtt_prefix=malloc((char)strlen(value)+1);
+        mqttv4_conf.mqtt_prefix=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.mqtt_prefix, value);
 
-        mqttv4_conf.mqtt_prefix_stat=malloc((char)strlen(value)+1+5);
+        mqttv4_conf.mqtt_prefix_stat=malloc(strlen(value)+1+5);
         sprintf(mqttv4_conf.mqtt_prefix_stat, "%s/stat", value);
     }
     else if(strcmp(key, "topic_birth_will")==0)
     {
-        conf.topic_birth_will=malloc((char)strlen(value)+1);
+        conf.topic_birth_will=malloc(strlen(value)+1);
         strcpy(conf.topic_birth_will, value);
-        mqttv4_conf.topic_birth_will=malloc((char)strlen(value)+1);
+        mqttv4_conf.topic_birth_will=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.topic_birth_will, value);
     }
     else if(strcmp(key, "topic_motion")==0)
     {
-        mqttv4_conf.topic_motion=malloc((char)strlen(value)+1);
+        mqttv4_conf.topic_motion=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.topic_motion, value);
     }
     else if(strcmp(key, "topic_motion_image")==0)
     {
-        mqttv4_conf.topic_motion_image=malloc((char)strlen(value)+1);
+        mqttv4_conf.topic_motion_image=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.topic_motion_image, value);
     }
     else if(strcmp(key, "motion_image_delay")==0)
@@ -817,7 +817,7 @@ static void handle_config(const char *key, const char *value)
     }
     else if(strcmp(key, "topic_motion_files")==0)
     {
-        mqttv4_conf.topic_motion_files=malloc((char)strlen(value)+1);
+        mqttv4_conf.topic_motion_files=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.topic_motion_files, value);
     }
     else if(strcmp(key, "topic_baby_crying")==0)
@@ -858,56 +858,56 @@ static void handle_config(const char *key, const char *value)
     }
     else if(strcmp(key, "topic_sound_detection")==0)
     {
-        mqttv4_conf.topic_sound_detection=malloc((char)strlen(value)+1);
+        mqttv4_conf.topic_sound_detection=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.topic_sound_detection, value);
     }
     else if(strcmp(key, "birth_msg")==0)
     {
-        conf.birth_msg=malloc((char)strlen(value)+1);
+        conf.birth_msg=malloc(strlen(value)+1);
         strcpy(conf.birth_msg, value);
-        mqttv4_conf.birth_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.birth_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.birth_msg, value);
     }
     else if(strcmp(key, "will_msg")==0)
     {
-        conf.will_msg=malloc((char)strlen(value)+1);
+        conf.will_msg=malloc(strlen(value)+1);
         strcpy(conf.will_msg, value);
-        mqttv4_conf.will_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.will_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.will_msg, value);
     }
     else if(strcmp(key, "motion_start_msg")==0)
     {
-        mqttv4_conf.motion_start_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.motion_start_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.motion_start_msg, value);
     }
     else if(strcmp(key, "motion_stop_msg")==0)
     {
-        mqttv4_conf.motion_stop_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.motion_stop_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.motion_stop_msg, value);
     }
     else if(strcmp(key, "ai_person_detection_msg")==0)
     {
-        mqttv4_conf.ai_person_detection_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.ai_person_detection_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.ai_person_detection_msg, value);
     }
     else if(strcmp(key, "ai_vehicle_detection_msg")==0)
     {
-        mqttv4_conf.ai_vehicle_detection_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.ai_vehicle_detection_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.ai_vehicle_detection_msg, value);
     }
     else if(strcmp(key, "ai_animal_detection_msg")==0)
     {
-        mqttv4_conf.ai_animal_detection_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.ai_animal_detection_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.ai_animal_detection_msg, value);
     }
     else if(strcmp(key, "baby_crying_msg")==0)
     {
-        mqttv4_conf.baby_crying_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.baby_crying_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.baby_crying_msg, value);
     }
     else if(strcmp(key, "sound_detection_msg")==0)
     {
-        mqttv4_conf.sound_detection_msg=malloc((char)strlen(value)+1);
+        mqttv4_conf.sound_detection_msg=malloc(strlen(value)+1);
         strcpy(mqttv4_conf.sound_detection_msg, value);
     }
     else
@@ -956,99 +956,99 @@ static void init_mqttv4_config()
     // Setting default for all char* vars
     if(conf.mqtt_prefix == NULL)
     {
-        conf.mqtt_prefix=malloc((char)strlen("yicam")+1);
+        conf.mqtt_prefix=malloc(strlen("yicam")+1);
         strcpy(conf.mqtt_prefix, "yicam");
     }
     if(mqttv4_conf.mqtt_prefix == NULL)
     {
-        mqttv4_conf.mqtt_prefix=malloc((char)strlen("yicam")+1);
+        mqttv4_conf.mqtt_prefix=malloc(strlen("yicam")+1);
         strcpy(mqttv4_conf.mqtt_prefix, "yicam");
-        mqttv4_conf.mqtt_prefix_stat=malloc((char)strlen("yicam/stat")+1);
+        mqttv4_conf.mqtt_prefix_stat=malloc(strlen("yicam/stat")+1);
         strcpy(mqttv4_conf.mqtt_prefix_stat, "yicam/stat");
     }
     if(conf.topic_birth_will == NULL)
     {
-        conf.topic_birth_will=malloc((char)strlen(EMPTY_TOPIC)+1);
+        conf.topic_birth_will=malloc(strlen(EMPTY_TOPIC)+1);
         strcpy(conf.topic_birth_will, EMPTY_TOPIC);
     }
     if(mqttv4_conf.topic_birth_will == NULL)
     {
-        mqttv4_conf.topic_birth_will=malloc((char)strlen(EMPTY_TOPIC)+1);
+        mqttv4_conf.topic_birth_will=malloc(strlen(EMPTY_TOPIC)+1);
         strcpy(mqttv4_conf.topic_birth_will, EMPTY_TOPIC);
     }
     if(mqttv4_conf.topic_motion == NULL)
     {
-        mqttv4_conf.topic_motion=malloc((char)strlen(EMPTY_TOPIC)+1);
+        mqttv4_conf.topic_motion=malloc(strlen(EMPTY_TOPIC)+1);
         strcpy(mqttv4_conf.topic_motion, EMPTY_TOPIC);
     }
     if(mqttv4_conf.topic_motion_image == NULL)
     {
-        mqttv4_conf.topic_motion_image=malloc((char)strlen(EMPTY_TOPIC)+1);
+        mqttv4_conf.topic_motion_image=malloc(strlen(EMPTY_TOPIC)+1);
         strcpy(mqttv4_conf.topic_motion_image, EMPTY_TOPIC);
     }
     if(mqttv4_conf.topic_motion_files == NULL)
     {
-        mqttv4_conf.topic_motion_files=malloc((char)strlen(EMPTY_TOPIC)+1);
+        mqttv4_conf.topic_motion_files=malloc(strlen(EMPTY_TOPIC)+1);
         strcpy(mqttv4_conf.topic_motion_files, EMPTY_TOPIC);
     }
     if(mqttv4_conf.topic_sound_detection == NULL)
     {
-        mqttv4_conf.topic_sound_detection=malloc((char)strlen(EMPTY_TOPIC)+1);
+        mqttv4_conf.topic_sound_detection=malloc(strlen(EMPTY_TOPIC)+1);
         strcpy(mqttv4_conf.topic_sound_detection, EMPTY_TOPIC);
     }
     if(conf.birth_msg == NULL)
     {
-        conf.birth_msg=malloc((char)strlen("online")+1);
+        conf.birth_msg=malloc(strlen("online")+1);
         strcpy(conf.birth_msg, "online");
     }
     if(mqttv4_conf.birth_msg == NULL)
     {
-        mqttv4_conf.birth_msg=malloc((char)strlen("online")+1);
+        mqttv4_conf.birth_msg=malloc(strlen("online")+1);
         strcpy(mqttv4_conf.birth_msg, "online");
     }
     if(conf.will_msg == NULL)
     {
-        conf.will_msg=malloc((char)strlen("offline")+1);
+        conf.will_msg=malloc(strlen("offline")+1);
         strcpy(conf.will_msg, "offline");
     }
     if(mqttv4_conf.will_msg == NULL)
     {
-        mqttv4_conf.will_msg=malloc((char)strlen("offline")+1);
+        mqttv4_conf.will_msg=malloc(strlen("offline")+1);
         strcpy(mqttv4_conf.will_msg, "offline");
     }
     if(mqttv4_conf.motion_start_msg == NULL)
     {
-        mqttv4_conf.motion_start_msg=malloc((char)strlen("motion_start")+1);
+        mqttv4_conf.motion_start_msg=malloc(strlen("motion_start")+1);
         strcpy(mqttv4_conf.motion_start_msg, "motion_start");
     }
     if(mqttv4_conf.motion_stop_msg == NULL)
     {
-        mqttv4_conf.motion_stop_msg=malloc((char)strlen("motion_stop")+1);
+        mqttv4_conf.motion_stop_msg=malloc(strlen("motion_stop")+1);
         strcpy(mqttv4_conf.motion_stop_msg, "motion_stop");
     }
     if(mqttv4_conf.ai_person_detection_msg == NULL)
     {
-        mqttv4_conf.ai_person_detection_msg=malloc((char)strlen("person")+1);
+        mqttv4_conf.ai_person_detection_msg=malloc(strlen("person")+1);
         strcpy(mqttv4_conf.ai_person_detection_msg, "person");
     }
     if(mqttv4_conf.ai_vehicle_detection_msg == NULL)
     {
-        mqttv4_conf.ai_vehicle_detection_msg=malloc((char)strlen("vehicle")+1);
+        mqttv4_conf.ai_vehicle_detection_msg=malloc(strlen("vehicle")+1);
         strcpy(mqttv4_conf.ai_vehicle_detection_msg, "vehicle");
     }
     if(mqttv4_conf.ai_animal_detection_msg == NULL)
     {
-        mqttv4_conf.ai_animal_detection_msg=malloc((char)strlen("animal")+1);
+        mqttv4_conf.ai_animal_detection_msg=malloc(strlen("animal")+1);
         strcpy(mqttv4_conf.ai_animal_detection_msg, "animal");
     }
     if(mqttv4_conf.baby_crying_msg == NULL)
     {
-        mqttv4_conf.baby_crying_msg=malloc((char)strlen("crying")+1);
+        mqttv4_conf.baby_crying_msg=malloc(strlen("crying")+1);
         strcpy(mqttv4_conf.baby_crying_msg, "crying");
     }
     if(mqttv4_conf.sound_detection_msg == NULL)
     {
-        mqttv4_conf.sound_detection_msg=malloc((char)strlen("sound")+1);
+        mqttv4_conf.sound_detection_msg=malloc(strlen("sound")+1);
         strcpy(mqttv4_conf.sound_detection_msg, "sound");
     }
     if(mqttv4_conf.topic_baby_crying == NULL)
