@@ -56,7 +56,7 @@ int getMp4Files(char *output, int gmt, int limit, time_t startTime, time_t endTi
     char sFilename[1024];
     char s8601date[64];
     char s8601date_z[8];
-    int num = 0;
+    int i;
     int fileFound = 0;
 
     chdir(RECORD_PATH);
@@ -89,40 +89,27 @@ int getMp4Files(char *output, int gmt, int limit, time_t startTime, time_t endTi
     sprintf(output + strlen(output), "\"%s%c%c%c:%c%c\",\n\"files\":[ ", s8601date,
             s8601date_z[0], s8601date_z[1], s8601date_z[2], s8601date_z[3], s8601date_z[4]);
 
-    if (gmt == 1) {
-        // Use gmt time to read record directories
-        timeinfo=gmtime(&endTime);
-    } else {
-        // Use localtime to read record directories
-        timeinfo=localtime(&endTime);
-    }
-    sprintf(sDir, "%dY%02dM%02dD%02dH", timeinfo->tm_year + 1900,
-        timeinfo->tm_mon + 1, timeinfo->tm_mday, timeinfo->tm_hour);
-    sprintf(sFile, "%02dM", timeinfo->tm_min);
-
-    while (findFile(sFilename, sDir, sFile) == 0) {
-        fileFound = 1;
-        sprintf(output + strlen(output), "\"%s/%s\", ", sDir, sFilename);
-
-        num++;
-        if (num >= limit) break;
-
-
+    // One directory and one name for each minute, from the last to the first;
+    // a minute without files is skipped
+    rawtime = endTime;
+    for (i = 0; (i < limit) && (rawtime >= (startTime - 60)); i++) {
         if (gmt == 1) {
-            rawtime=timegm(timeinfo);
-            rawtime-=60;
+            // Use gmt time to read record directories
             timeinfo=gmtime(&rawtime);
         } else {
-            rawtime=mktime(timeinfo);
-            rawtime-=60;
+            // Use localtime to read record directories
             timeinfo=localtime(&rawtime);
         }
-
-        if (rawtime < (startTime - 60)) break;
-
         sprintf(sDir, "%dY%02dM%02dD%02dH", timeinfo->tm_year + 1900,
             timeinfo->tm_mon + 1, timeinfo->tm_mday, timeinfo->tm_hour);
         sprintf(sFile, "%02dM", timeinfo->tm_min);
+
+        if (findFile(sFilename, sDir, sFile) == 0) {
+            fileFound = 1;
+            sprintf(output + strlen(output), "\"%s/%s\", ", sDir, sFilename);
+        }
+
+        rawtime-=60;
     }
 
     if (fileFound) {
