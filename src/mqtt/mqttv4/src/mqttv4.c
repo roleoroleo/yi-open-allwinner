@@ -648,10 +648,6 @@ int main(int argc, char **argv)
         ret=init_mqtt();
         if(ret!=0)
             exit(EXIT_FAILURE);
-
-        ret=mqtt_connect();
-        if(ret!=0)
-            exit(EXIT_FAILURE);
     }
 
     ret=ipc_init();
@@ -673,6 +669,13 @@ int main(int argc, char **argv)
         ipc_set_callback(IPC_MSG_AI_ANIMAL_DETECTION_STOP, &callback_ai_animal_detection_stop);
     }
     ipc_set_callback(IPC_MSG_COMMAND, &callback_command);
+
+    // After ipc_init: the commands must work even if the broker is not reachable
+    if (conf.enable == 1) {
+        ret=mqtt_connect();
+        if(ret!=0)
+            exit(EXIT_FAILURE);
+    }
 
     while(run)
     {
