@@ -16,6 +16,7 @@
  */
 
 #include "ipc.h"
+#include <poll.h>
 
 //-----------------------------------------------------------------------------
 // GENERAL STATIC VARS AND FUNCTIONS
@@ -209,9 +210,17 @@ static void *queue_thread(void *args)
 {
     ssize_t bytes_read;
     char buffer[IPC_MESSAGE_MAX_SIZE];
+    struct pollfd pfd;
+
+    pfd.fd=ipc_mq;
+    pfd.events=POLLIN;
 
     while(tr_queue_routine)
     {
+        // Wake up every 500 ms, so that ipc_stop doesn't wait for a message
+        if(poll(&pfd, 1, 500)<=0)
+            continue;
+
         bytes_read=mq_receive(ipc_mq, buffer, IPC_MESSAGE_MAX_SIZE, NULL);
 
         ipc_debug("IPC message. Len: %d. Status: %s!\n", bytes_read,
