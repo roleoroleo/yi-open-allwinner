@@ -82,7 +82,8 @@ void *send_files_list(void *arg)
     pthread_exit(NULL);
 }
 
-void callback_motion_start(void *arg)
+/* Take a snapshot and send it (nothing if topic_motion_image is EMPTY_TOPIC) */
+static void send_image()
 {
     char topic[128];
     char cmd[128];
@@ -91,9 +92,67 @@ void callback_motion_start(void *arg)
     long int sz;
     char *bufferImage;
     mqtt_msg_t msg;
+
+    if (strcmp(EMPTY_TOPIC, mqttv4_conf.topic_motion_image) == 0) return;
+
+    fprintf(stderr, "Wait %.1f seconds and take a snapshot\n", mqttv4_conf.motion_image_delay);
+    tmpnam(bufferFile);
+    snprintf(cmd, sizeof(cmd), "%s > %s", MQTTV4_SNAPSHOT, bufferFile);
+    usleep((unsigned int) (mqttv4_conf.motion_image_delay * 1000.0 * 1000.0));
+    system(cmd);
+
+    fImage = fopen(bufferFile, "r");
+    if (fImage == NULL) {
+        fprintf(stderr, "Cannot open image file\n");
+        remove(bufferFile);
+        return;
+    }
+    fseek(fImage, 0L, SEEK_END);
+    sz = ftell(fImage);
+    fseek(fImage, 0L, SEEK_SET);
+    if (sz <= 0) {
+        // An empty retained message would delete the last image from the broker
+        fprintf(stderr, "Image file is empty\n");
+        fclose(fImage);
+        remove(bufferFile);
+        return;
+    }
+
+    bufferImage = (char *) malloc(sz * sizeof(char));
+    if (bufferImage == NULL) {
+        fprintf(stderr, "Cannot allocate memory\n");
+        fclose(fImage);
+        remove(bufferFile);
+        return;
+    }
+    if (fread(bufferImage, 1, sz, fImage) != sz) {
+        fprintf(stderr, "Cannot read image file\n");
+        free(bufferImage);
+        fclose(fImage);
+        remove(bufferFile);
+        return;
+    }
+
+    msg.msg=bufferImage;
+    msg.len=sz;
+    msg.topic=topic;
+
+    snprintf(topic, sizeof(topic), "%s/%s", mqttv4_conf.mqtt_prefix, mqttv4_conf.topic_motion_image);
+
+    mqtt_send_message(&msg, conf.retain_motion_image);
+
+    // Clean
+    free(bufferImage);
+    fclose(fImage);
+    remove(bufferFile);
+}
+
+/* Start time of the files list; an event already waiting for the stop keeps its own */
+static void start_files_list()
+{
     int ti;
 
-    fprintf(stderr, "CALLBACK MOTION START\n");
+    if (get_thread_index(TH_WAITING) >= 0) return;
 
     ti = get_thread_index(TH_AVAILABLE);
     fprintf(stderr, "Thread %d available\n", ti);
@@ -101,6 +160,16 @@ void callback_motion_start(void *arg)
         time(&filesThread[ti].timeStart);
         filesThread[ti].running = TH_WAITING;
     }
+}
+
+void callback_motion_start(void *arg)
+{
+    char topic[128];
+    mqtt_msg_t msg;
+
+    fprintf(stderr, "CALLBACK MOTION START\n");
+
+    start_files_list();
 
     // Send start message
     msg.msg=mqttv4_conf.motion_start_msg;
@@ -111,52 +180,7 @@ void callback_motion_start(void *arg)
 
     mqtt_send_message(&msg, conf.retain_motion);
 
-    if (strcmp(EMPTY_TOPIC, mqttv4_conf.topic_motion_image) != 0) {
-        // Send image
-        fprintf(stderr, "Wait %.1f seconds and take a snapshot\n", mqttv4_conf.motion_image_delay);
-        tmpnam(bufferFile);
-        snprintf(cmd, sizeof(cmd), "%s > %s", MQTTV4_SNAPSHOT, bufferFile);
-        usleep((unsigned int) (mqttv4_conf.motion_image_delay * 1000.0 * 1000.0));
-        system(cmd);
-
-        fImage = fopen(bufferFile, "r");
-        if (fImage == NULL) {
-            fprintf(stderr, "Cannot open image file\n");
-            remove(bufferFile);
-            return;
-        }
-        fseek(fImage, 0L, SEEK_END);
-        sz = ftell(fImage);
-        fseek(fImage, 0L, SEEK_SET);
-
-        bufferImage = (char *) malloc(sz * sizeof(char));
-        if (bufferImage == NULL) {
-            fprintf(stderr, "Cannot allocate memory\n");
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-        if (fread(bufferImage, 1, sz, fImage) != sz) {
-            fprintf(stderr, "Cannot read image file\n");
-            free(bufferImage);
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-
-        msg.msg=bufferImage;
-        msg.len=sz;
-        msg.topic=topic;
-
-        snprintf(topic, sizeof(topic), "%s/%s", mqttv4_conf.mqtt_prefix, mqttv4_conf.topic_motion_image);
-
-        mqtt_send_message(&msg, conf.retain_motion_image);
-
-        // Clean
-        free(bufferImage);
-        fclose(fImage);
-        remove(bufferFile);
-    }
+    send_image();
 }
 
 void callback_motion_stop(void *arg)
@@ -205,14 +229,6 @@ static void send_event_msg(const char *t, char *text, int retain);
 
 void callback_ai_person_detection(void *arg)
 {
-    char topic[128];
-    char cmd[128];
-    char bufferFile[L_tmpnam];
-    FILE *fImage;
-    long int sz;
-    char *bufferImage;
-    mqtt_msg_t msg;
-
     fprintf(stderr, "CALLBACK AI_PERSON_DETECTION\n");
 
     // No slot of the files list: that one starts and ends with the motion
@@ -220,64 +236,11 @@ void callback_ai_person_detection(void *arg)
     // Start message on its own topic
     send_event_msg(mqttv4_conf.topic_ai_person, mqttv4_conf.ai_person_detection_msg, conf.retain_ai_detection);
 
-    if (strcmp(EMPTY_TOPIC, mqttv4_conf.topic_motion_image) != 0) {
-        // Send image
-        fprintf(stderr, "Wait %.1f seconds and take a snapshot\n", mqttv4_conf.motion_image_delay);
-        tmpnam(bufferFile);
-        snprintf(cmd, sizeof(cmd), "%s > %s", MQTTV4_SNAPSHOT, bufferFile);
-        usleep((unsigned int) (mqttv4_conf.motion_image_delay * 1000.0 * 1000.0));
-        system(cmd);
-
-        fImage = fopen(bufferFile, "r");
-        if (fImage == NULL) {
-            fprintf(stderr, "Cannot open image file\n");
-            remove(bufferFile);
-            return;
-        }
-        fseek(fImage, 0L, SEEK_END);
-        sz = ftell(fImage);
-        fseek(fImage, 0L, SEEK_SET);
-
-        bufferImage = (char *) malloc(sz * sizeof(char));
-        if (bufferImage == NULL) {
-            fprintf(stderr, "Cannot allocate memory\n");
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-        if (fread(bufferImage, 1, sz, fImage) != sz) {
-            fprintf(stderr, "Cannot read image file\n");
-            free(bufferImage);
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-
-        msg.msg=bufferImage;
-        msg.len=sz;
-        msg.topic=topic;
-
-        snprintf(topic, sizeof(topic), "%s/%s", mqttv4_conf.mqtt_prefix, mqttv4_conf.topic_motion_image);
-
-        mqtt_send_message(&msg, conf.retain_motion_image);
-
-        // Clean
-        free(bufferImage);
-        fclose(fImage);
-        remove(bufferFile);
-    }
+    send_image();
 }
 
 void callback_ai_vehicle_detection(void *arg)
 {
-    char topic[128];
-    char cmd[128];
-    char bufferFile[L_tmpnam];
-    FILE *fImage;
-    long int sz;
-    char *bufferImage;
-    mqtt_msg_t msg;
-
     fprintf(stderr, "CALLBACK AI_VEHICLE_DETECTION\n");
 
     // No slot of the files list: that one starts and ends with the motion
@@ -285,64 +248,11 @@ void callback_ai_vehicle_detection(void *arg)
     // Start message on its own topic
     send_event_msg(mqttv4_conf.topic_ai_vehicle, mqttv4_conf.ai_vehicle_detection_msg, conf.retain_ai_detection);
 
-    if (strcmp(EMPTY_TOPIC, mqttv4_conf.topic_motion_image) != 0) {
-        // Send image
-        fprintf(stderr, "Wait %.1f seconds and take a snapshot\n", mqttv4_conf.motion_image_delay);
-        tmpnam(bufferFile);
-        snprintf(cmd, sizeof(cmd), "%s > %s", MQTTV4_SNAPSHOT, bufferFile);
-        usleep((unsigned int) (mqttv4_conf.motion_image_delay * 1000.0 * 1000.0));
-        system(cmd);
-
-        fImage = fopen(bufferFile, "r");
-        if (fImage == NULL) {
-            fprintf(stderr, "Cannot open image file\n");
-            remove(bufferFile);
-            return;
-        }
-        fseek(fImage, 0L, SEEK_END);
-        sz = ftell(fImage);
-        fseek(fImage, 0L, SEEK_SET);
-
-        bufferImage = (char *) malloc(sz * sizeof(char));
-        if (bufferImage == NULL) {
-            fprintf(stderr, "Cannot allocate memory\n");
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-        if (fread(bufferImage, 1, sz, fImage) != sz) {
-            fprintf(stderr, "Cannot read image file\n");
-            free(bufferImage);
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-
-        msg.msg=bufferImage;
-        msg.len=sz;
-        msg.topic=topic;
-
-        snprintf(topic, sizeof(topic), "%s/%s", mqttv4_conf.mqtt_prefix, mqttv4_conf.topic_motion_image);
-
-        mqtt_send_message(&msg, conf.retain_motion_image);
-
-        // Clean
-        free(bufferImage);
-        fclose(fImage);
-        remove(bufferFile);
-    }
+    send_image();
 }
 
 void callback_ai_animal_detection(void *arg)
 {
-    char topic[128];
-    char cmd[128];
-    char bufferFile[L_tmpnam];
-    FILE *fImage;
-    long int sz;
-    char *bufferImage;
-    mqtt_msg_t msg;
-
     fprintf(stderr, "CALLBACK AI_ANIMAL_DETECTION\n");
 
     // No slot of the files list: that one starts and ends with the motion
@@ -350,52 +260,7 @@ void callback_ai_animal_detection(void *arg)
     // Start message on its own topic
     send_event_msg(mqttv4_conf.topic_ai_animal, mqttv4_conf.ai_animal_detection_msg, conf.retain_ai_detection);
 
-    if (strcmp(EMPTY_TOPIC, mqttv4_conf.topic_motion_image) != 0) {
-        // Send image
-        fprintf(stderr, "Wait %.1f seconds and take a snapshot\n", mqttv4_conf.motion_image_delay);
-        tmpnam(bufferFile);
-        snprintf(cmd, sizeof(cmd), "%s > %s", MQTTV4_SNAPSHOT, bufferFile);
-        usleep((unsigned int) (mqttv4_conf.motion_image_delay * 1000.0 * 1000.0));
-        system(cmd);
-
-        fImage = fopen(bufferFile, "r");
-        if (fImage == NULL) {
-            fprintf(stderr, "Cannot open image file\n");
-            remove(bufferFile);
-            return;
-        }
-        fseek(fImage, 0L, SEEK_END);
-        sz = ftell(fImage);
-        fseek(fImage, 0L, SEEK_SET);
-
-        bufferImage = (char *) malloc(sz * sizeof(char));
-        if (bufferImage == NULL) {
-            fprintf(stderr, "Cannot allocate memory\n");
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-        if (fread(bufferImage, 1, sz, fImage) != sz) {
-            fprintf(stderr, "Cannot read image file\n");
-            free(bufferImage);
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-
-        msg.msg=bufferImage;
-        msg.len=sz;
-        msg.topic=topic;
-
-        snprintf(topic, sizeof(topic), "%s/%s", mqttv4_conf.mqtt_prefix, mqttv4_conf.topic_motion_image);
-
-        mqtt_send_message(&msg, conf.retain_motion_image);
-
-        // Clean
-        free(bufferImage);
-        fclose(fImage);
-        remove(bufferFile);
-    }
+    send_image();
 }
 
 /* Message text on PREFIX/topic (nothing if the topic is EMPTY_TOPIC) */
@@ -414,66 +279,13 @@ static void send_event_msg(const char *t, char *text, int retain)
 
 void callback_baby_crying(void *arg)
 {
-    char topic[128];
-    char cmd[128];
-    char bufferFile[L_tmpnam];
-    FILE *fImage;
-    long int sz;
-    char *bufferImage;
-    mqtt_msg_t msg;
-
     fprintf(stderr, "CALLBACK BABY CRYING\n");
 
     // Start message on its own topic (until 13/12 on topic_motion); no slot of the
     // files list: that one starts and ends with the motion
     send_event_msg(mqttv4_conf.topic_baby_crying, mqttv4_conf.baby_crying_msg, conf.retain_sound_detection);
 
-    if (strcmp(EMPTY_TOPIC, mqttv4_conf.topic_motion_image) != 0) {
-        // Send image
-        fprintf(stderr, "Wait %.1f seconds and take a snapshot\n", mqttv4_conf.motion_image_delay);
-        tmpnam(bufferFile);
-        snprintf(cmd, sizeof(cmd), "%s > %s", MQTTV4_SNAPSHOT, bufferFile);
-        usleep((unsigned int) (mqttv4_conf.motion_image_delay * 1000.0 * 1000.0));
-        system(cmd);
-
-        fImage = fopen(bufferFile, "r");
-        if (fImage == NULL) {
-            fprintf(stderr, "Cannot open image file\n");
-            remove(bufferFile);
-            return;
-        }
-        fseek(fImage, 0L, SEEK_END);
-        sz = ftell(fImage);
-        fseek(fImage, 0L, SEEK_SET);
-
-        bufferImage = (char *) malloc(sz * sizeof(char));
-        if (bufferImage == NULL) {
-            fprintf(stderr, "Cannot allocate memory\n");
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-        if (fread(bufferImage, 1, sz, fImage) != sz) {
-            fprintf(stderr, "Cannot read image file\n");
-            free(bufferImage);
-            fclose(fImage);
-            remove(bufferFile);
-            return;
-        }
-
-        msg.msg=bufferImage;
-        msg.len=sz;
-        msg.topic=topic;
-
-        snprintf(topic, sizeof(topic), "%s/%s", mqttv4_conf.mqtt_prefix, mqttv4_conf.topic_motion_image);
-
-        mqtt_send_message(&msg, conf.retain_motion_image);
-
-        // Clean
-        free(bufferImage);
-        fclose(fImage);
-        remove(bufferFile);
-    }
+    send_image();
 }
 
 void callback_sound_detection(void *arg)
