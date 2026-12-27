@@ -24,65 +24,6 @@ void lcase(char *string) {
     }
 }
 
-int cp(const char *to, const char *from)
-{
-    int fd_to, fd_from;
-    char buf[4096];
-    ssize_t nread;
-    int saved_errno;
-
-    fd_from = open(from, O_RDONLY);
-    if (fd_from < 0)
-        return -1;
-
-    fd_to = open(to, O_WRONLY | O_CREAT | O_EXCL, 0666);
-    if (fd_to < 0)
-        goto out_error;
-
-    while (nread = read(fd_from, buf, sizeof buf), nread > 0)
-    {
-        char *out_ptr = buf;
-        ssize_t nwritten;
-
-        do {
-            nwritten = write(fd_to, out_ptr, nread);
-
-            if (nwritten >= 0)
-            {
-                nread -= nwritten;
-                out_ptr += nwritten;
-            }
-            else if (errno != EINTR)
-            {
-                goto out_error;
-            }
-        } while (nread > 0);
-    }
-
-    if (nread == 0)
-    {
-        if (close(fd_to) < 0)
-        {
-            fd_to = -1;
-            goto out_error;
-        }
-        close(fd_from);
-
-        /* Success! */
-        return 0;
-    }
-
-  out_error:
-    saved_errno = errno;
-
-    close(fd_from);
-    if (fd_to >= 0)
-        close(fd_to);
-
-    errno = saved_errno;
-    return -1;
-}
-
 int init_config(const char* config_filename)
 {
     if(open_conf_file(config_filename)!=0)
@@ -118,7 +59,7 @@ void config_parse()
         fgets(buf, MAX_LINE_LENGTH, fp);
         if (buf[0]!='#') // ignore the comments
         {
-            parsed=sscanf(buf, "%[^=] = %s", key, value);
+            parsed=sscanf(buf, "%127[^=] = %127s", key, value);
             if (parsed==2 && fconf_handler!=NULL)
                 (*fconf_handler)(key, value);
         }
@@ -133,9 +74,10 @@ int config_replace(char *filename, char *key, char *value)
     char *line;
     int parsed;
     FILE *fpf, *fpt;
-    char tmpFile[L_tmpnam + 1]; // Add +1 for the null character..
+    char tmpFile[256];
     char ukey[128];
     int ret = -1;
+    int werr = 0;
 
     strcpy(ukey, key);
     ucase(ukey);
@@ -146,10 +88,12 @@ int config_replace(char *filename, char *key, char *value)
         return -2;
     }
 
-    tmpnam(tmpFile);
+    // Same folder of the file, so that rename replaces it in one step
+    snprintf(tmpFile, sizeof(tmpFile), "%s.tmp", filename);
     fpt = fopen(tmpFile, "w");
     if (fpt == NULL) {
-        fprintf(stderr, "Can't open file \"%s\": %s\n", filename, strerror(errno));
+        fprintf(stderr, "Can't open file \"%s\": %s\n", tmpFile, strerror(errno));
+        fclose(fpf);
         return -3;
     }
 
@@ -157,20 +101,29 @@ int config_replace(char *filename, char *key, char *value)
         line = fgets(buf, MAX_LINE_LENGTH, fpf);
         if (line == NULL) break;
         if (buf[0] != '#') {
-            parsed = sscanf(buf, "%[^=] = %s", oldkey, oldvalue);
+            parsed = sscanf(buf, "%127[^=] = %127s", oldkey, oldvalue);
             if((parsed == 2) && (strcasecmp(ukey, oldkey) == 0)) {
                 snprintf(buf, sizeof(buf), "%s=%s\n", ukey, value);
                 ret = 0;
             }
         }
-        fputs(buf, fpt);
+        if (fputs(buf, fpt) == EOF) werr = 1;
     }
 
-    fclose(fpt);
+    if (fflush(fpt) != 0 || fsync(fileno(fpt)) != 0) werr = 1;
+    if (fclose(fpt) != 0) werr = 1;
     fclose(fpf);
-    remove(filename);
-    cp(filename, tmpFile);
-    remove(tmpFile);
+
+    // Keep the old file if the new one is not complete or not changed
+    if (werr) {
+        fprintf(stderr, "Can't write file \"%s\"\n", tmpFile);
+        ret = -4;
+    }
+    if (ret == 0 && rename(tmpFile, filename) != 0) {
+        fprintf(stderr, "Can't replace file \"%s\": %s\n", filename, strerror(errno));
+        ret = -5;
+    }
+    if (ret != 0) remove(tmpFile);
 
     return ret;
 }
