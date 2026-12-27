@@ -340,6 +340,8 @@ int mqtt_connect()
         if (rc != MQTT_CODE_SUCCESS) {
             fprintf(stderr, "MQTT socket connect error: %s (%d)\n",
                 MqttClient_ReturnCodeToString(rc), rc);
+            // Close the socket, otherwise the next attempt uses it again
+            MqttClient_NetDisconnect(&wolf_client);
             usleep(500*1000);
             continue;
         }
@@ -348,6 +350,8 @@ int mqtt_connect()
         if (rc != MQTT_CODE_SUCCESS) {
             fprintf(stderr, "MQTT connect error: %s (%d)\n",
                 MqttClient_ReturnCodeToString(rc), rc);
+            // Close the socket, otherwise the next attempt uses it again
+            MqttClient_NetDisconnect(&wolf_client);
             usleep(500*1000);
             continue;
         }
