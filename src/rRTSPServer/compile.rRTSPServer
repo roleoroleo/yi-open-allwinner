@@ -21,17 +21,6 @@ export AR=${CROSSPREFIX}ar
 SCRIPT_DIR=$(cd `dirname $0` && pwd)
 cd $SCRIPT_DIR
 
-cd libhelix-aac || exit 1
-make clean
-make -j $(nproc) || exit 1
-mkdir -p ../live/lib/
-cp -f ./libhelix-aac.a ../live/lib/
-mkdir -p ../live/include/libhelix-aac
-cp -f ./aaccommon.h ../live/include/libhelix-aac
-cp -f ./aacdec.h ../live/include/libhelix-aac
-cp -f ./statname.h ../live/include/libhelix-aac
-cd ..
-
 cd live || exit 1
 
 #sed 's/-DNO_OPENSSL=1 -DRTP_PAYLOAD_MAX_SIZE=1352/-DNO_OPENSSL=1 -DNO_STD_LIB -DRTP_PAYLOAD_MAX_SIZE=1352/' -i ./BasicUsageEnvironment/Makefile || exit 1
