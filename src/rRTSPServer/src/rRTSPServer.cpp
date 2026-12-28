@@ -1973,11 +1973,11 @@ int main(int argc, char** argv)
     str = getenv("RRTSP_AUDIO_BC");
     if (str != NULL) {
         if (strcasecmp("alaw", str) == 0) {
-            back_channel = 1;
+            back_channel = 3;
         } else if (strcasecmp("ulaw", str) == 0) {
-            back_channel = 2;
-        } else if (strcasecmp("aac", str) == 0) {
             back_channel = 4;
+        } else if (strcasecmp("aac", str) == 0) {
+            back_channel = 2;
         } else {
             back_channel = 0;
         }
