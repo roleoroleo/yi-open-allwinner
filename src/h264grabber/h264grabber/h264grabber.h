@@ -186,6 +186,10 @@ struct fshare_header {
 #define FIFO_NAME_HIGH "/tmp/h264_high_fifo"
 #define FIFO_NAME_AAC  "/tmp/aac_audio_fifo"
 
+#define PS_MAX_SIZE 128                   // SPS and VPS with timing info
+#define FPS_TI 20                         // frame rate of the *_TI tables
+#define FPS_MAX 30
+
 #define CODEC_NONE 0
 #define CODEC_H264 264
 #define CODEC_H265 265

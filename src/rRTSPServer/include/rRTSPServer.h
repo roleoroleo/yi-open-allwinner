@@ -225,6 +225,10 @@ struct fshare_header {
 #define OUTPUT_BUFFER_SIZE_HIGH 1048576
 #define OUTPUT_BUFFER_SIZE_AUDIO 32768
 
+#define PS_MAX_SIZE 128                   // SPS and VPS with timing info
+#define FPS_TI 20                         // frame rate of the *_TI tables
+#define FPS_MAX 30
+
 #define CODEC_NONE 0
 #define CODEC_H264 264
 #define CODEC_H265 265

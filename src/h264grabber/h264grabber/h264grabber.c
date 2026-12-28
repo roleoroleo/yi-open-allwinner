@@ -56,6 +56,21 @@ struct stream_type_s stream_type;
 
 unsigned char NALx_START[]          = {0x00, 0x00, 0x00, 0x01};
 unsigned char SPS4_START[]          = {0x00, 0x00, 0x00, 0x01, 0x67};
+// H.264 of our avd (level and colors differ from the stock ones)
+unsigned char SPS4_4_640X360[]      = {0x00, 0x00, 0x00, 0x01, 0x67, 0x4D, 0x00, 0x1F,
+                                       0x96, 0x54, 0x05, 0x01, 0x7B, 0xCB, 0x37, 0x05,
+                                       0x06, 0x05, 0x02};
+unsigned char SPS4_4_640X360_TI[]   = {0x00, 0x00, 0x00, 0x01, 0x67, 0x4D, 0x00, 0x1F,
+                                       0x96, 0x54, 0x05, 0x01, 0x7B, 0xCB, 0x37, 0x05,
+                                       0x06, 0x05, 0x40, 0x00, 0x00, 0x7D, 0x00, 0x00,
+                                       0x13, 0x88, 0x21};
+unsigned char SPS4_4_1920X1080[]    = {0x00, 0x00, 0x00, 0x01, 0x67, 0x4D, 0x00, 0x28,
+                                       0x96, 0x54, 0x03, 0xC0, 0x11, 0x2F, 0x2C, 0xDC,
+                                       0x14, 0x18, 0x14, 0x08};
+unsigned char SPS4_4_1920X1080_TI[] = {0x00, 0x00, 0x00, 0x01, 0x67, 0x4D, 0x00, 0x28,
+                                       0x96, 0x54, 0x03, 0xC0, 0x11, 0x2F, 0x2C, 0xDC,
+                                       0x14, 0x18, 0x15, 0x00, 0x00, 0x03, 0x01, 0xF4,
+                                       0x00, 0x00, 0x4E, 0x20, 0x84};
 unsigned char SPS5_START[]          = {0x00, 0x00, 0x00, 0x01, 0x42};
 unsigned char PPS4_START[]          = {0x00, 0x00, 0x00, 0x01, 0x68};
 
@@ -124,6 +139,21 @@ unsigned char SPS4_3_2304X1296_TI[] = {0x00, 0x00, 0x00, 0x01, 0x67, 0x64, 0x00,
                                        0xAC, 0x2C, 0xA8, 0x02, 0x40, 0x0A, 0x32, 0x6A,
                                        0x02, 0x02, 0x02, 0x80, 0x00, 0x00, 0xFA, 0x00,
                                        0x00, 0x27, 0x10, 0x42};
+// H.265: the *_TI tables have VUI (SPS) and VPS timing info at 20 fps: num_units_in_tick 1000,
+// time_scale 20000 (in H.265 fps = time_scale / num_units_in_tick)
+unsigned char SPS5_640X360[]        = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
+                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x7B, 0xA0,
+                                       0x05, 0x02, 0x01, 0x69, 0xFE, 0x5A, 0xEE, 0x44};
+// SPS5_640X360 with timing info: full SPS (SPS5_640X360 is its first 32 bytes)
+unsigned char SPS5_640X360_TI[]     = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
+                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x7B, 0xA0,
+                                       0x05, 0x02, 0x01, 0x69, 0xFE, 0x5A, 0xEE, 0x44,
+                                       0x88, 0x2C, 0xBF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3,
+                                       0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
+                                       0xF2, 0xD4, 0xDC, 0x14, 0x18, 0x14, 0x10, 0x00,
+                                       0x00, 0x3E, 0x80, 0x00, 0x04, 0xE2, 0x00, 0x80};
 unsigned char SPS5_1920X1080[]      = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
                                        0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x7B, 0xA0,
@@ -131,14 +161,14 @@ unsigned char SPS5_1920X1080[]      = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01,
                                        0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
                                        0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
                                        0xF3, 0xCB, 0x73, 0x70, 0x10, 0x10, 0x10, 0x08};
-//unsigned char SPS5_1920X1080_TI[]   = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
-//                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
-//                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x7B, 0xA0,
-//                                       0x03, 0xC0, 0x80, 0x10, 0xE7, 0xF9, 0x6B, 0xB9,
-//                                       0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
-//                                       0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
-//                                       0xF3, 0xCB, 0x73, 0x70, 0x10, 0x10, 0x10, 0x40,
-//                                       0x00, 0x00, 0x7D, 0x00, 0x00, 0x13, 0x88, 0x02};
+unsigned char SPS5_1920X1080_TI[]   = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
+                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x7B, 0xA0,
+                                       0x03, 0xC0, 0x80, 0x10, 0xE7, 0xF9, 0x6B, 0xB9,
+                                       0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
+                                       0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
+                                       0xF3, 0xCB, 0x73, 0x70, 0x10, 0x10, 0x10, 0x40,
+                                       0x00, 0x00, 0xFA, 0x00, 0x00, 0x13, 0x88, 0x02};
 unsigned char SPS5_2_1920X1080[]    = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
                                        0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0xBA, 0xA0,
@@ -146,27 +176,43 @@ unsigned char SPS5_2_1920X1080[]    = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01,
                                        0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
                                        0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
                                        0xF3, 0xCB, 0x73, 0x70, 0x10, 0x10, 0x10, 0x08};
-//unsigned char SPS5_2_1920X1080_TI[] = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
-//                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
-//                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0xBA, 0xA0,
-//                                       0x03, 0xC0, 0x80, 0x10, 0xE7, 0xF9, 0x6B, 0xB9,
-//                                       0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
-//                                       0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
-//                                       0xF3, 0xCB, 0x73, 0x70, 0x10, 0x10, 0x10, 0x40,
-//                                       0x00, 0x00, 0x7D, 0x00, 0x00, 0x13, 0x88, 0x02};
-unsigned char SPS5_3_2304X1296[]    = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+unsigned char SPS5_2_1920X1080_TI[] = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
+                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0xBA, 0xA0,
+                                       0x03, 0xC0, 0x80, 0x10, 0xE7, 0xF9, 0x6B, 0xB9,
+                                       0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
+                                       0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
+                                       0xF3, 0xCB, 0x73, 0x70, 0x10, 0x10, 0x10, 0x40,
+                                       0x00, 0x00, 0xFA, 0x00, 0x00, 0x13, 0x88, 0x02};
+unsigned char SPS5_3_1920X1080[]    = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
+                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x7B, 0xA0,
+                                       0x03, 0xC0, 0x80, 0x10, 0xE7, 0xF9, 0x6B, 0xB9,
+                                       0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
+                                       0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
+                                       0xF3, 0xCB, 0x53};
+// SPS5_3_1920X1080 with timing info: full SPS (SPS5_3_1920X1080 is its first 51 bytes)
+unsigned char SPS5_3_1920X1080_TI[] = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
+                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x7B, 0xA0,
+                                       0x03, 0xC0, 0x80, 0x10, 0xE7, 0xF9, 0x6B, 0xB9,
+                                       0x12, 0x20, 0xB2, 0xFC, 0xF3, 0xCF, 0x3C, 0xF3,
+                                       0xCF, 0x3C, 0xF3, 0xCF, 0x3C, 0xF3, 0xCF, 0x3C,
+                                       0xF3, 0xCB, 0x53, 0x70, 0x50, 0x60, 0x50, 0x40,
+                                       0x00, 0x00, 0xFA, 0x00, 0x00, 0x13, 0x88, 0x02};
+unsigned char SPS5_1_2304X1296[]    = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
                                        0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0xBA, 0xA0,
                                        0x01, 0x20, 0x20, 0x05, 0x11, 0xFE, 0x5A, 0xEE,
                                        0x44, 0x88, 0x8B, 0xF2, 0xDC, 0xD4, 0x04, 0x04,
                                        0x04, 0x02};
-//unsigned char SPS5_3_2304X1296_TI[] = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
-//                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
-//                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0xBA, 0xA0,
-//                                       0x01, 0x20, 0x20, 0x05, 0x11, 0xFE, 0x5A, 0xEE,
-//                                       0x44, 0x88, 0x8B, 0xF2, 0xDC, 0xD4, 0x04, 0x04,
-//                                       0x04, 0x10, 0x00, 0x00, 0x1F, 0x40, 0x00, 0x04,
-//                                       0xE2, 0x00, 0x80};
+unsigned char SPS5_1_2304X1296_TI[] = {0x00, 0x00, 0x00, 0x01, 0x42, 0x01, 0x01, 0x01,
+                                       0x60, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03, 0x00,
+                                       0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0xBA, 0xA0,
+                                       0x01, 0x20, 0x20, 0x05, 0x11, 0xFE, 0x5A, 0xEE,
+                                       0x44, 0x88, 0x8B, 0xF2, 0xDC, 0xD4, 0x04, 0x04,
+                                       0x04, 0x10, 0x00, 0x00, 0x3E, 0x80, 0x00, 0x04,
+                                       0xE2, 0x00, 0x80};
 unsigned char VPS5_1920X1080[]      = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
                                        0xFF, 0xFF, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03,
@@ -174,7 +220,7 @@ unsigned char VPS5_1920X1080[]      = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C,
 unsigned char VPS5_1920X1080_TI[]   = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
                                        0xFF, 0xFF, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03,
-                                       0x00, 0x7B, 0xAC, 0x0C, 0x00, 0x00, 0x07, 0xD0,
+                                       0x00, 0x7B, 0xAC, 0x0C, 0x00, 0x00, 0x0F, 0xA0,
                                        0x00, 0x01, 0x38, 0x81, 0x40};
 unsigned char VPS5_2_1920X1080[]    = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
                                        0xFF, 0xFF, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
@@ -183,22 +229,25 @@ unsigned char VPS5_2_1920X1080[]    = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C,
 unsigned char VPS5_2_1920X1080_TI[] = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
                                        0xFF, 0xFF, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03,
-                                       0x00, 0xBA, 0xAC, 0x0C, 0x00, 0x00, 0x07, 0xD0,
+                                       0x00, 0xBA, 0xAC, 0x0C, 0x00, 0x00, 0x0F, 0xA0,
                                        0x00, 0x01, 0x38, 0x81, 0x40};
-unsigned char VPS5_3_2304X1296[]    = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
+unsigned char VPS5_2304X1296[]      = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
                                        0xFF, 0xFF, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03,
                                        0x00, 0xBA, 0xAC, 0x09};
-unsigned char VPS5_3_2304X1296_TI[] = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
+unsigned char VPS5_2304X1296_TI[]   = {0x00, 0x00, 0x00, 0x01, 0x40, 0x01, 0x0C, 0x01,
                                        0xFF, 0xFF, 0x01, 0x60, 0x00, 0x00, 0x03, 0x00,
                                        0x00, 0x03, 0x00, 0x00, 0x03, 0x00, 0x00, 0x03,
-                                       0x00, 0xBA, 0xAC, 0x0C, 0x00, 0x00, 0x07, 0xD0,
+                                       0x00, 0xBA, 0xAC, 0x0C, 0x00, 0x00, 0x0F, 0xA0,
                                        0x00, 0x01, 0x38, 0x81, 0x40};
 
 unsigned char *addr;                      /* Pointer to shared memory region (header) */
 int resolution;
 int audio;
 int sps_timing_info;
+int fps_low = FPS_TI;                       // frame rates written by avd before the SPS
+int fps_high = FPS_TI;
+unsigned char ps_fps[PS_MAX_SIZE];          // parameter set with the frame rate of the stream
 int fifo;
 int debug;
 
@@ -907,36 +956,6 @@ void outputs_wait_sync()
 }
 
 /**
- * get_sps_ti() - Return the SPS with timing info
- * @len: length of the SPS returned
- * @frame_type: type of frame, low or high resolution
- *
- * Return: the SPS with timing info at 20 fps that replaces the detected one (NULL if none).
- */
-unsigned char *get_sps_ti(int *len, int frame_type)
-{
-    int t;
-
-    if (frame_type == TYPE_LOW) {
-        t = stream_type.sps_type_low;
-        if (t == 0x0101) { *len = sizeof(SPS4_640X360_TI);     return SPS4_640X360_TI; }
-        if (t == 0x0201) { *len = sizeof(SPS4_2_640X360_TI);   return SPS4_2_640X360_TI; }
-        if (t == 0x0401) { *len = sizeof(SPS4_3_640X360_TI);   return SPS4_3_640X360_TI; }
-    } else if (frame_type == TYPE_HIGH) {
-        t = stream_type.sps_type_high;
-        if (t == 0x0102) { *len = sizeof(SPS4_1920X1080_TI);   return SPS4_1920X1080_TI; }
-        if (t == 0x0202) { *len = sizeof(SPS4_2_1920X1080_TI); return SPS4_2_1920X1080_TI; }
-        if (t == 0x0402) { *len = sizeof(SPS4_3_1920X1080_TI); return SPS4_3_1920X1080_TI; }
-        if (t == 0x0104) { *len = sizeof(SPS4_2304X1296_TI);   return SPS4_2304X1296_TI; }
-        if (t == 0x0204) { *len = sizeof(SPS4_2_2304X1296_TI); return SPS4_2_2304X1296_TI; }
-        if (t == 0x0404) { *len = sizeof(SPS4_3_2304X1296_TI); return SPS4_3_2304X1296_TI; }
-        // H265 SPS with timing info are not available (0x0802, 0x1002, 0x2004)
-    }
-
-    return NULL;
-}
-
-/**
  * frame_starts_with() - Compare the start of a frame with a known NAL
  * @data: frame data
  * @len: bytes of @data
@@ -948,6 +967,160 @@ unsigned char *get_sps_ti(int *len, int frame_type)
 int frame_starts_with(unsigned char *data, int len, unsigned char *ref, int ref_len)
 {
     return (len >= ref_len) && (memcmp(data, ref, ref_len) == 0);
+}
+
+/**
+ * ps_set_fps() - Change the frame rate of a parameter set with timing info
+ * @dst: set to the new parameter set (PS_MAX_SIZE bytes)
+ * @ps: one of the *_TI tables, with timing info at 20 fps
+ * @len: bytes of @ps
+ * @fps: frame rate
+ *
+ * Return: bytes of @dst, 0 if @ps has no timing info at 20 fps.
+ */
+int ps_set_fps(unsigned char *dst, unsigned char *ps, int len, int fps)
+{
+    unsigned char raw[PS_MAX_SIZE];         // parameter set without the emulation prevention bytes
+    uint32_t units = 0, scale = 0;          // the last 64 bits read
+    uint32_t new_scale = fps * 1000;
+    int i, b, n = 0, zeros = 0, out = 4;
+
+    // The emulation prevention bytes add a half in the worst case
+    if ((len < 5) || (len > PS_MAX_SIZE * 2 / 3)) return 0;
+
+    for (i = 4; i < len; i++) {
+        if ((zeros >= 2) && (ps[i] == 3)) {
+            zeros = 0;
+            continue;
+        }
+        zeros = (ps[i] == 0) ? zeros + 1 : 0;
+        raw[n++] = ps[i];
+    }
+
+    // num_units_in_tick is 500 in H.264 and 1000 in H.265, time_scale is 20000
+    for (b = 0; b < n * 8; b++) {
+        units = (units << 1) | (scale >> 31);
+        scale = (scale << 1) | ((raw[b / 8] >> (7 - b % 8)) & 1);
+        if ((b >= 63) && (scale == 20000) && ((units == 500) || (units == 1000))) break;
+    }
+    if (b == n * 8) return 0;
+
+    // b is the last bit of time_scale
+    for (i = 0; i < 32; i++, b--) {
+        raw[b / 8] &= ~(1 << (7 - b % 8));
+        raw[b / 8] |= ((new_scale >> i) & 1) << (7 - b % 8);
+    }
+
+    memcpy(dst, ps, 4);
+    zeros = 0;
+    for (i = 0; i < n; i++) {
+        if ((zeros == 2) && (raw[i] <= 3)) {
+            dst[out++] = 3;
+            zeros = 0;
+        }
+        dst[out++] = raw[i];
+        zeros = (raw[i] == 0) ? zeros + 1 : 0;
+    }
+
+    return out;
+}
+
+/**
+ * ps_ti() - Return a parameter set with timing info if the received one is the expected one
+ * @len: length of the parameter set returned
+ * @data: parameter set received (start code included)
+ * @data_len: bytes of @data
+ * @ref: table that the received parameter set starts with
+ * @ref_len: bytes of @ref
+ * @full_len: bytes of the whole parameter set that @ti was made from (@ref_len if @ref is whole)
+ * @ti: the same parameter set with timing info
+ * @ti_len: bytes of @ti
+ *
+ * Return: @ti, or NULL if @data isn't the parameter set that @ti was made from.
+ */
+unsigned char *ps_ti(int *len, unsigned char *data, int data_len, unsigned char *ref, int ref_len,
+                     int full_len, unsigned char *ti, int ti_len)
+{
+    if ((data_len != full_len) || !frame_starts_with(data, data_len, ref, ref_len)) return NULL;
+    *len = ti_len;
+    return ti;
+}
+
+/**
+ * get_vps_ti() - Return the H.265 VPS with timing info
+ * @len: length of the VPS returned
+ * @frame_type: type of frame, low or high resolution
+ * @data: VPS received
+ * @data_len: bytes of @data
+ *
+ * Return: the VPS with timing info at 20 fps that replaces @data (NULL if none).
+ */
+unsigned char *get_vps_ti(int *len, int frame_type, unsigned char *data, int data_len)
+{
+    int t;
+
+    if (frame_type == TYPE_LOW) t = stream_type.sps_type_low;
+    else if (frame_type == TYPE_HIGH) t = stream_type.sps_type_high;
+    else return NULL;
+
+    // the producer uses the same VPS for both streams
+    if ((t == 0x0802) || (t == 0x4001) || (t == 0x4002))
+        return ps_ti(len, data, data_len, VPS5_1920X1080, sizeof(VPS5_1920X1080), sizeof(VPS5_1920X1080),
+                     VPS5_1920X1080_TI, sizeof(VPS5_1920X1080_TI));
+    if (t == 0x1002)
+        return ps_ti(len, data, data_len, VPS5_2_1920X1080, sizeof(VPS5_2_1920X1080), sizeof(VPS5_2_1920X1080),
+                     VPS5_2_1920X1080_TI, sizeof(VPS5_2_1920X1080_TI));
+    if (t == 0x2004)
+        return ps_ti(len, data, data_len, VPS5_2304X1296, sizeof(VPS5_2304X1296), sizeof(VPS5_2304X1296),
+                     VPS5_2304X1296_TI, sizeof(VPS5_2304X1296_TI));
+
+    return NULL;
+}
+
+/**
+ * get_sps_ti() - Return the SPS with timing info
+ * @len: length of the SPS returned
+ * @frame_type: type of frame, low or high resolution
+ * @data: SPS received
+ * @data_len: bytes of @data
+ *
+ * The H.264 SPS is replaced according to the type detected at the start; the H.265 SPS
+ * only if it's the one that the table was made from.
+ *
+ * Return: the SPS with timing info at 20 fps that replaces the detected one (NULL if none).
+ */
+unsigned char *get_sps_ti(int *len, int frame_type, unsigned char *data, int data_len)
+{
+    int t;
+
+    if (frame_type == TYPE_LOW) {
+        t = stream_type.sps_type_low;
+        if (t == 0x0101) { *len = sizeof(SPS4_640X360_TI);     return SPS4_640X360_TI; }
+        if (t == 0x0201) { *len = sizeof(SPS4_2_640X360_TI);   return SPS4_2_640X360_TI; }
+        if (t == 0x0401) { *len = sizeof(SPS4_3_640X360_TI);   return SPS4_3_640X360_TI; }
+        if (t == 0x8001) { *len = sizeof(SPS4_4_640X360_TI);   return SPS4_4_640X360_TI; }
+        if (t == 0x4001) return ps_ti(len, data, data_len, SPS5_640X360, sizeof(SPS5_640X360), 55,
+                                      SPS5_640X360_TI, sizeof(SPS5_640X360_TI));
+    } else if (frame_type == TYPE_HIGH) {
+        t = stream_type.sps_type_high;
+        if (t == 0x0102) { *len = sizeof(SPS4_1920X1080_TI);   return SPS4_1920X1080_TI; }
+        if (t == 0x0202) { *len = sizeof(SPS4_2_1920X1080_TI); return SPS4_2_1920X1080_TI; }
+        if (t == 0x0402) { *len = sizeof(SPS4_3_1920X1080_TI); return SPS4_3_1920X1080_TI; }
+        if (t == 0x8002) { *len = sizeof(SPS4_4_1920X1080_TI); return SPS4_4_1920X1080_TI; }
+        if (t == 0x0104) { *len = sizeof(SPS4_2304X1296_TI);   return SPS4_2304X1296_TI; }
+        if (t == 0x0204) { *len = sizeof(SPS4_2_2304X1296_TI); return SPS4_2_2304X1296_TI; }
+        if (t == 0x0404) { *len = sizeof(SPS4_3_2304X1296_TI); return SPS4_3_2304X1296_TI; }
+        if (t == 0x0802) return ps_ti(len, data, data_len, SPS5_1920X1080, sizeof(SPS5_1920X1080), sizeof(SPS5_1920X1080),
+                                      SPS5_1920X1080_TI, sizeof(SPS5_1920X1080_TI));
+        if (t == 0x1002) return ps_ti(len, data, data_len, SPS5_2_1920X1080, sizeof(SPS5_2_1920X1080), sizeof(SPS5_2_1920X1080),
+                                      SPS5_2_1920X1080_TI, sizeof(SPS5_2_1920X1080_TI));
+        if (t == 0x2004) return ps_ti(len, data, data_len, SPS5_1_2304X1296, sizeof(SPS5_1_2304X1296), sizeof(SPS5_1_2304X1296),
+                                      SPS5_1_2304X1296_TI, sizeof(SPS5_1_2304X1296_TI));
+        if (t == 0x4002) return ps_ti(len, data, data_len, SPS5_3_1920X1080, sizeof(SPS5_3_1920X1080), 56,
+                                      SPS5_3_1920X1080_TI, sizeof(SPS5_3_1920X1080_TI));
+    }
+
+    return NULL;
 }
 
 /**
@@ -974,7 +1147,11 @@ void process_frame(struct frame_header *fh, unsigned char *data, unsigned char *
 
     // If SPS
     if (fh->type & 0x0002) {
-        // Skip the prefix with fps, width and height
+        // Prefix with fps, width and height: get the fps and skip it
+        if ((frame_len > 6) && (data[1] >= 1) && (data[1] <= FPS_MAX)) {
+            if (fh->type & 0x0800) fps_low = data[1];
+            else fps_high = data[1];
+        }
         data += 6;
         frame_len -= 6;
         if (frame_len <= 0) return;
@@ -987,9 +1164,15 @@ void process_frame(struct frame_header *fh, unsigned char *data, unsigned char *
             } else if (frame_starts_with(data, frame_len, SPS4_2_640X360, sizeof(SPS4_2_640X360))) {
                 stream_type.codec_low = CODEC_H264;
                 stream_type.sps_type_low = 0x0201;
+            } else if (frame_starts_with(data, frame_len, SPS4_4_640X360, sizeof(SPS4_4_640X360))) {
+                stream_type.codec_low = CODEC_H264;
+                stream_type.sps_type_low = 0x8001;
             } else if (frame_starts_with(data, frame_len, SPS4_3_640X360, sizeof(SPS4_3_640X360))) {
                 stream_type.codec_low = CODEC_H264;
                 stream_type.sps_type_low = 0x0401;
+            } else if (frame_starts_with(data, frame_len, SPS5_640X360, sizeof(SPS5_640X360))) {
+                stream_type.codec_low = CODEC_H265;
+                stream_type.sps_type_low = 0x4001;
             } else if (frame_starts_with(data, frame_len, SPS4_START, sizeof(SPS4_START))) {
                 stream_type.codec_low = CODEC_H264;
                 stream_type.sps_type_low = 0x0000;
@@ -1012,6 +1195,9 @@ void process_frame(struct frame_header *fh, unsigned char *data, unsigned char *
             } else if (frame_starts_with(data, frame_len, SPS4_2_2304X1296, sizeof(SPS4_2_2304X1296))) {
                 stream_type.codec_high = CODEC_H264;
                 stream_type.sps_type_high = 0x0204;
+            } else if (frame_starts_with(data, frame_len, SPS4_4_1920X1080, sizeof(SPS4_4_1920X1080))) {
+                stream_type.codec_high = CODEC_H264;
+                stream_type.sps_type_high = 0x8002;
             } else if (frame_starts_with(data, frame_len, SPS4_3_1920X1080, sizeof(SPS4_3_1920X1080))) {
                 stream_type.codec_high = CODEC_H264;
                 stream_type.sps_type_high = 0x0402;
@@ -1024,9 +1210,12 @@ void process_frame(struct frame_header *fh, unsigned char *data, unsigned char *
             } else if (frame_starts_with(data, frame_len, SPS5_2_1920X1080, sizeof(SPS5_2_1920X1080))) {
                 stream_type.codec_high = CODEC_H265;
                 stream_type.sps_type_high = 0x1002;
-            } else if (frame_starts_with(data, frame_len, SPS5_3_2304X1296, sizeof(SPS5_3_2304X1296))) {
+            } else if (frame_starts_with(data, frame_len, SPS5_1_2304X1296, sizeof(SPS5_1_2304X1296))) {
                 stream_type.codec_high = CODEC_H265;
                 stream_type.sps_type_high = 0x2004;
+            } else if (frame_starts_with(data, frame_len, SPS5_3_1920X1080, sizeof(SPS5_3_1920X1080))) {
+                stream_type.codec_high = CODEC_H265;
+                stream_type.sps_type_high = 0x4002;
             } else if (frame_starts_with(data, frame_len, SPS4_START, sizeof(SPS4_START))) {
                 stream_type.codec_high = CODEC_H264;
                 stream_type.sps_type_high = 0x0000;
@@ -1111,9 +1300,18 @@ void process_frame(struct frame_header *fh, unsigned char *data, unsigned char *
         int codec = CODEC_NONE;
         int is_sync = 1;
 
-        // Overwrite SPS with one that contains timing info at 20 fps
-        if (sps_timing_info && (fh->type & 0x0002)) {
-            ti = get_sps_ti(&ti_len, frame_type);
+        // Overwrite SPS (and the H.265 VPS) with one that contains timing info
+        if (sps_timing_info && (fh->type & 0x000A)) {
+            int fps = (frame_type == TYPE_LOW) ? fps_low : fps_high;
+
+            if (fh->type & 0x0002)
+                ti = get_sps_ti(&ti_len, frame_type, data, frame_len);
+            else
+                ti = get_vps_ti(&ti_len, frame_type, data, frame_len);
+            if ((ti != NULL) && (fps != FPS_TI)) {
+                ti_len = ps_set_fps(ps_fps, ti, ti_len, fps);
+                ti = (ti_len > 0) ? ps_fps : NULL;
+            }
         }
         if (ti != NULL) {
             data = ti;
