@@ -57,7 +57,7 @@ struct audio_cfg {
  * @return 0, or -1 if the microphone could not be started
  */
 int  audio_start(const struct audio_cfg *c);
-/** @brief Stop the microphone threads and release the AI and AENC channels. */
+/** @brief Stop the microphone thread, release the AI and the AAC encoder. */
 void audio_stop(void);
 
 #endif

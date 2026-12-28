@@ -55,7 +55,6 @@
 #include <mm_comm_venc.h>
 #include <mm_comm_rc.h>
 #include <mm_comm_aio.h>
-#include <mm_comm_aenc.h>
 #include <mpi_sys.h>
 #include <mpi_vi.h>
 #include <mpi_isp.h>

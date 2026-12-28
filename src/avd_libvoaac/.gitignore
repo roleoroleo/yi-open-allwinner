@@ -1,0 +1,5 @@
+# Ignore the install dir, the vo-aacenc clone and the build
+_install/
+vo-aacenc/
+obj/
+*.a

@@ -1,0 +1,34 @@
+#!/bin/bash
+
+# Static library and headers in ./_install, only to compile and link avd.
+
+export CROSSPATH=/opt/yi/toolchain-sunxi-musl/toolchain/bin
+export PATH=${PATH}:${CROSSPATH}
+
+export TARGET=arm-openwrt-linux
+export CROSS=arm-openwrt-linux
+export BUILD=x86_64-pc-linux-gnu
+
+export CROSSPREFIX=${CROSS}-
+
+export STRIP=${CROSSPREFIX}strip
+export CXX=${CROSSPREFIX}g++
+export CC=${CROSSPREFIX}gcc
+export LD=${CROSSPREFIX}ld
+export AS=${CROSSPREFIX}as
+export AR=${CROSSPREFIX}ar
+
+SCRIPT_DIR=$(cd `dirname $0` && pwd)
+cd $SCRIPT_DIR
+
+source config.avd_libvoaac
+
+rm -rf ./_install
+
+make clean
+make -j $(nproc) CROSS_COMPILE=${CROSS_COMPILE} || exit 1
+
+mkdir -p ./_install/include ./_install/lib || exit 1
+
+cp ./$VOAAC_DIR/common/include/*.h ./_install/include || exit 1
+mv ./libvo-aacenc.a ./_install/lib || exit 1

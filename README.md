@@ -139,7 +139,7 @@ and then the services: web server, RTSP, ONVIF, MQTT, FTP, SSH, ...
 
 The settings are in `yi-hack/etc/system.json`. The web interface, MQTT and the scripts change it through `yi-hack/script/avd_conf.sh`, which checks the values and tells the programs to reload it.
 
-The sources are in `src/`: `avd_main`, `avd_libmpp` (Allwinner MPP libraries, built from the Lindenis SDK with patches), `dispatcher`, `talkd`, `record`; the web interface and the scripts in `src/www` and `src/static`. The default `system.json` and the ISP tunings of each model are in `sysroot/<model>/yi-hack/etc`.
+The sources are in `src/`: `avd_main`, `avd_libmpp` (Allwinner MPP libraries, built from the Lindenis SDK with patches), `avd_libvoaac` (vo-aacenc, the AAC encoder), `dispatcher`, `talkd`, `record`; the web interface and the scripts in `src/www` and `src/static`. The default `system.json` and the ISP tunings of each model are in `sysroot/<model>/yi-hack/etc`.
 
 
 ## Performance
@@ -326,7 +326,7 @@ If you want to build your own firmware, clone this git and compile using a linux
 4. Compile: `./scripts/compile.sh`
 5. Pack the firmware: `./scripts/pack_fw.all.sh`
 
-The first build of `avd_libmpp` downloads the Lindenis V833 SDK from GitHub (sparse checkout, a few hundred MB) and applies the patches in `src/avd_libmpp/patch`. `avd_main` and `talkd` need `avd_libmpp` already built.
+The first build of `avd_libmpp` downloads the Lindenis V833 SDK from GitHub (sparse checkout, a few hundred MB) and applies the patches in `src/avd_libmpp/patch`. `avd_main` and `talkd` need `avd_libmpp` already built; `avd_main` also needs `avd_libvoaac`.
 
 `./scripts/compile.sh <name>` builds only the modules whose path contains `<name>`. `compile.sh` deletes `build/`: to get a complete firmware after building a single module, run the full build.
 

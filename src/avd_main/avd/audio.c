@@ -27,7 +27,7 @@
  * @brief Microphone.
  *
  * AI0 16 kHz mono 16 bit, one audio codec in fshare (audio.codec, exclusive):
- *   - aac:  channel 0 bound to AENC0 -> AAC with ADTS header -> fshare (FT_AAC);
+ *   - aac:  channel 1 -> AAC with ADTS header (aac.c, in software) -> fshare (FT_AAC);
  *   - alaw, ulaw: channel 1 -> low-pass and decimation to 8 kHz -> G.711 (A-law or
  *     u-law, the static RTP payloads 8 and 0) -> fshare (FT_PCMA / FT_PCMU), one
  *     frame per AI frame (64 ms, 512 bytes), with the timestamp of fshare like the
@@ -51,23 +51,18 @@
 
 #include <mm_common.h>
 #include <mm_comm_aio.h>
-#include <mm_comm_aenc.h>
 #include <mpi_sys.h>
 #include <mpi_ai.h>
-#include <mpi_aenc.h>
 
+#include "aac.h"
 #include "audio.h"
 #include "fshare.h"
 #include "sound.h"
 
 /** @brief Audio input device. */
 #define AIO_DEV         0
-/** @brief AI channel bound to the AAC encoder. */
-#define AI_CHN_AENC     0
-/** @brief AI channel read as PCM (G.711, sound detection). */
+/** @brief AI channel read as PCM (AAC, G.711). */
 #define AI_CHN_PCM      1
-/** @brief AENC channel. */
-#define AENC_CHN        0
 /** @brief Sample rate of the microphone (Hz). */
 #define RATE            16000
 #define TAPS            23              /**< low-pass FIR for 16 -> 8 kHz */
@@ -80,26 +75,14 @@ static const char *const codec_names[] = { "AAC", "G.711 A-law", "G.711 u-law" }
 static struct audio_cfg cfg;
 /** @brief Cleared to stop the threads. */
 static volatile int running;
-/** @brief Threads: AAC stream reader, PCM channel reader. */
-static pthread_t aenc_th, pcm_th;
-/** @brief What is started: AI device, AENC (1 created, 2 thread running), PCM thread. */
+/** @brief Thread: PCM channel reader. */
+static pthread_t pcm_th;
+/** @brief What is started: AI device, AAC encoder, PCM thread. */
 static int ai_on, aenc_on, pcm_on;
 
 #define AAC_FRAME_US    64000   /**< an AAC frame: 1024 samples at 16 kHz */
 #define AAC_RESYNC_US   200000  /**< AAC time stamp this far from the anchor: anchor again */
 #define AAC_CREEP_US    50      /**< the anchor goes up at most this much per frame (clock drift) */
-
-/**
- * @brief Monotonic clock.
- * @return milliseconds of CLOCK_MONOTONIC
- */
-static long long now_ms(void)
-{
-    struct timespec ts;
-
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return ts.tv_sec * 1000LL + ts.tv_nsec / 1000000;
-}
 
 /* ------------------------------------------------------------------------ */
 /* G.711 (ITU-T G.711, as the reference implementation of Sun)              */
@@ -233,74 +216,65 @@ static int64_t mono_us(void)
 }
 
 /**
- * @brief AAC thread: AENC streams (ADTS) to fshare as FT_AAC.
+ * @brief Capture time of an AI frame.
  *
- * Time of the frames: the time stamp of the AENC counts the samples from the
- * start of the encoder (+64000 us per frame of 1024 samples at 16 kHz), it is
+ * Time of the frames: the time stamp counts the samples from the
+ * start (+64000 us per frame of 1024 samples at 16 kHz), it is
  * not a clock time. It is anchored to CLOCK_MONOTONIC with the smallest delay
  * seen (monotonic - time stamp; the delays above it are jitter of this
- * thread, up to ~20 ms) and the capture of a frame started #AAC_FRAME_US
- * before it comes out (the first AAC frame comes out with the PCM frame
- * captured 64-66 ms before). The anchor goes up by at most #AAC_CREEP_US per
+ * thread) and the capture of a frame started #AAC_FRAME_US
+ * before it comes out. The anchor goes up by at most #AAC_CREEP_US per
  * frame towards larger delays, so it follows the drift between the sample
  * clock and CLOCK_MONOTONIC but not the jitter. A delay more than
- * #AAC_RESYNC_US away from the anchor (encoder restarted, frames lost)
+ * #AAC_RESYNC_US away from the anchor (AI restarted, frames lost)
  * anchors again.
  *
- * @param arg unused
- * @return NULL
+ * @param pts time stamp of the frame (us)
+ * @return CLOCK_MONOTONIC time of the capture (us)
  */
-static void *aenc_thread(void *arg)
+static uint64_t capture_time(uint64_t pts)
 {
-    AUDIO_STREAM_S st;
-    uint16_t sc = 0;
-    int64_t base = 0, d;
-    int have_base = 0;
+    static int64_t base;
+    static int have_base;
+    int64_t d = mono_us() - (int64_t) pts;
 
-    (void) arg;
-    prctl(PR_SET_NAME, "aenc");
-    while (running) {
-        if (AW_MPI_AENC_GetStream(AENC_CHN, &st, 500) != SUCCESS) continue;
-        d = mono_us() - (int64_t) st.mTimeStamp;
-        if (!have_base || d < base || d > base + AAC_RESYNC_US) {
-            base = d;
-            have_base = 1;
-        } else {
-            base += d - base < AAC_CREEP_US ? d - base : AAC_CREEP_US;
-        }
-        if (st.mLen)
-            fshare_write_at(FT_AAC, sc++, 0, st.pStream, st.mLen, NULL, 0,
-                            (uint64_t) (base + (int64_t) st.mTimeStamp - AAC_FRAME_US));
-        AW_MPI_AENC_ReleaseStream(AENC_CHN, &st);
+    if (!have_base || d < base || d > base + AAC_RESYNC_US) {
+        base = d;
+        have_base = 1;
+    } else {
+        base += d - base < AAC_CREEP_US ? d - base : AAC_CREEP_US;
     }
-    return NULL;
+    return (uint64_t) (base + (int64_t) pts - AAC_FRAME_US);
 }
 
 /**
- * @brief Channel 1 thread: sound detection and G.711 to fshare.
+ * @brief Channel 1 thread: sound detection, AAC or G.711 to fshare.
  *
- * Every AI frame feeds sound.c (if audio.sound) and, with a G.711 codec, is
- * encoded and written to fshare as FT_PCMA / FT_PCMU.
+ * Every AI frame feeds sound.c (if audio.sound), is encoded and written to fshare as FT_AAC, FT_PCMA or FT_PCMU.
  *
  * @param arg unused
  * @return NULL
  */
 static void *pcm_thread(void *arg)
 {
-    static uint8_t g711[MAX_SAMPLES / 2];
+    static uint8_t out[MAX_SAMPLES];
     AUDIO_FRAME_S f;
-    uint16_t sc = 0, type = cfg.codec == AUDIO_ALAW ? FT_PCMA : FT_PCMU;
+    uint16_t sc = 0, type = cfg.codec == AUDIO_AAC ? FT_AAC : cfg.codec == AUDIO_ALAW ? FT_PCMA : FT_PCMU;
+    uint64_t t, pts = 0;        /* pts: the AI gives no time stamp, count the samples */
     int n;
 
     (void) arg;
     prctl(PR_SET_NAME, "audio_pcm");
     while (running) {
+        memset(&f, 0, sizeof(f));
         if (AW_MPI_AI_GetFrame(AIO_DEV, AI_CHN_PCM, &f, NULL, 500) != SUCCESS) continue;
-        if (cfg.sound) sound_feed(f.mpAddr, f.mLen / 2, now_ms());     /* sound.c */
-        if (cfg.codec != AUDIO_AAC) {
-            n = g711_encode(f.mpAddr, f.mLen / 2, g711);
-            if (n) fshare_write_at(type, sc++, 0, g711, n, NULL, 0, (uint64_t) f.tmp_pts);  /* capture, CLOCK_MONOTONIC */
-        }
+        t = capture_time(pts);
+        pts += f.mLen / 2 * 1000000ULL / RATE;
+        if (cfg.codec == AUDIO_AAC) t -= AAC_DELAY_US;
+        if (cfg.sound) sound_feed(f.mpAddr, f.mLen / 2, mono_us() / 1000);     /* sound.c */
+        if (cfg.codec != AUDIO_AAC) n = g711_encode(f.mpAddr, f.mLen / 2, out);
+        else n = f.mLen == AAC_SAMPLES * 2 ? aac_encode(f.mpAddr, out, sizeof(out)) : 0;
+        if (n) fshare_write_at(type, sc++, 0, out, n, NULL, 0, t);      /* capture, CLOCK_MONOTONIC */
         AW_MPI_AI_ReleaseFrame(AIO_DEV, AI_CHN_PCM, &f, NULL);
     }
     return NULL;
@@ -309,10 +283,8 @@ static void *pcm_thread(void *arg)
 /**
  * @brief Start the microphone.
  *
- * Enables AI0 (16 kHz, 16 bit, AEC and ANS as configured); with AAC creates
- * channel 0 bound to AENC0 and the AAC thread, otherwise prepares the FIR.
- * Channel 1 and its thread are created for G.711 or the sound detection; if
- * that fails only the sound detection is lost when the codec is AAC.
+ * Enables AI0 (16 kHz, 16 bit, AEC and ANS as configured) and its channel, opens the AAC encoder or
+ * prepares the FIR, starts the thread of channel 1.
  * What was started is recorded in ai_on, aenc_on, pcm_on for mic_stop().
  *
  * @return 0, or -1 on errors
@@ -320,9 +292,14 @@ static void *pcm_thread(void *arg)
 static int mic_start(void)
 {
     AIO_ATTR_S ai;
-    AENC_CHN_ATTR_S ae;
-    MPP_CHN_S aic = { MOD_ID_AI, AIO_DEV, AI_CHN_AENC };
-    MPP_CHN_S aec = { MOD_ID_AENC, 0, AENC_CHN };
+    int old = -1;
+
+    if (cfg.codec == AUDIO_AAC) {
+        if (aac_open() < 0) return -1;
+        aenc_on = 1;
+    } else {
+        fir_init();
+    }
 
     memset(&ai, 0, sizeof(ai));
     ai.u32ChnCnt = 1;
@@ -335,45 +312,17 @@ static int mic_start(void)
     if (AW_MPI_AI_SetPubAttr(AIO_DEV, &ai) != SUCCESS) return -1;
     if (AW_MPI_AI_Enable(AIO_DEV) != SUCCESS) return -1;
     ai_on = 1;
-
-    if (cfg.codec == AUDIO_AAC) {
-        if (AW_MPI_AI_CreateChn(AIO_DEV, AI_CHN_AENC) != SUCCESS) return -1;
-        memset(&ae, 0, sizeof(ae));
-        ae.AeAttr.Type = PT_AAC;
-        ae.AeAttr.sampleRate = RATE;
-        ae.AeAttr.channels = 1;
-        ae.AeAttr.bitsPerSample = 16;
-        ae.AeAttr.attachAACHeader = 1;  /* ADTS */
-        if (AW_MPI_AENC_CreateChn(AENC_CHN, &ae) != SUCCESS) return -1;
-        aenc_on = 1;
-        if (AW_MPI_SYS_Bind(&aic, &aec) != SUCCESS) return -1;
-        if (AW_MPI_AI_EnableChn(AIO_DEV, AI_CHN_AENC) != SUCCESS) return -1;
-        if (AW_MPI_AENC_StartRecvPcm(AENC_CHN) != SUCCESS) return -1;
-        if (pthread_create(&aenc_th, NULL, aenc_thread, NULL) != 0) return -1;
-        aenc_on = 2;
-    } else {
-        fir_init();
-    }
-
-    /* channel 1: G.711 and the sound detection */
-    if (cfg.codec != AUDIO_AAC || cfg.sound) {
-        if (AW_MPI_AI_CreateChn(AIO_DEV, AI_CHN_PCM) != SUCCESS ||
-            AW_MPI_AI_EnableChn(AIO_DEV, AI_CHN_PCM) != SUCCESS) {
-            fprintf(stderr, "audio: can't create the PCM channel\n");
-            if (cfg.codec != AUDIO_AAC) return -1;
-        } else if (pthread_create(&pcm_th, NULL, pcm_thread, NULL) == 0) {
-            pcm_on = 1;
-        }
+    if (AW_MPI_AI_CreateChn(AIO_DEV, AI_CHN_PCM) != SUCCESS || AW_MPI_AI_EnableChn(AIO_DEV, AI_CHN_PCM) != SUCCESS) {
+        fprintf(stderr, "audio: can't create the PCM channel\n");
+        return -1;
     }
     /* the codec keeps its power-on mic gain unless it is set (the MPP needs the AI started) */
-    {
-        int old = -1;
-
-        AW_MPI_AI_GetDevVolume(AIO_DEV, &old);
-        if (AW_MPI_AI_SetDevVolume(AIO_DEV, cfg.mic_gain) != SUCCESS)
-            fprintf(stderr, "audio: can't set the mic gain %d\n", cfg.mic_gain);
-        printf("audio: mic gain %d (was %d)\n", cfg.mic_gain, old);
-    }
+    AW_MPI_AI_GetDevVolume(AIO_DEV, &old);
+    if (AW_MPI_AI_SetDevVolume(AIO_DEV, cfg.mic_gain) != SUCCESS)
+        fprintf(stderr, "audio: can't set the mic gain %d\n", cfg.mic_gain);
+    if (pthread_create(&pcm_th, NULL, pcm_thread, NULL) != 0) return -1;
+    pcm_on = 1;
+    printf("audio: mic gain %d (was %d)\n", cfg.mic_gain, old);
     printf("audio: microphone on, %s to fshare, AEC %s, ANS %s\n", codec_names[cfg.codec],
            cfg.aec ? "on" : "off", cfg.ans ? "on" : "off");
     return 0;
@@ -382,31 +331,21 @@ static int mic_start(void)
 /**
  * @brief Stop what mic_start() started (also after a partial start).
  *
- * The threads must already have been told to stop (running = 0).
+ * The thread must already have been told to stop (running = 0).
  */
 static void mic_stop(void)
 {
     if (pcm_on) {
         pthread_join(pcm_th, NULL);
+        pcm_on = 0;
+    }
+    if (ai_on) {
         AW_MPI_AI_DisableChn(AIO_DEV, AI_CHN_PCM);
         AW_MPI_AI_ResetChn(AIO_DEV, AI_CHN_PCM);
         AW_MPI_AI_DestroyChn(AIO_DEV, AI_CHN_PCM);
-        pcm_on = 0;
-    }
-    if (aenc_on == 2) pthread_join(aenc_th, NULL);
-    if (ai_on) {
-        if (aenc_on) {
-            AW_MPI_AI_DisableChn(AIO_DEV, AI_CHN_AENC);
-            AW_MPI_AENC_StopRecvPcm(AENC_CHN);
-            AW_MPI_AI_ResetChn(AIO_DEV, AI_CHN_AENC);
-            AW_MPI_AI_DestroyChn(AIO_DEV, AI_CHN_AENC);
-        }
         AW_MPI_AI_Disable(AIO_DEV);
     }
-    if (aenc_on) {
-        AW_MPI_AENC_ResetChn(AENC_CHN);
-        AW_MPI_AENC_DestroyChn(AENC_CHN);
-    }
+    if (aenc_on) aac_close();
     ai_on = aenc_on = 0;
 }
 
@@ -421,6 +360,7 @@ int audio_start(const struct audio_cfg *c)
     running = 1;
     if (cfg.mic && mic_start() < 0) {
         fprintf(stderr, "audio: microphone start failed\n");
+        running = 0;
         mic_stop();
         return -1;
     }

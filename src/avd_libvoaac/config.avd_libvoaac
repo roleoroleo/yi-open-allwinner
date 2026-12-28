@@ -1,0 +1,4 @@
+# vo-aacenc (VisualOn AAC encoder, Apache 2.0), at a fixed commit
+VOAAC_REPO=https://github.com/mstorsjo/vo-aacenc
+VOAAC_COMMIT=a277487e051e92e99a532294eed3c673f4d879f2
+VOAAC_DIR=vo-aacenc

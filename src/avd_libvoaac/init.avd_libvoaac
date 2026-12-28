@@ -1,0 +1,19 @@
+#!/bin/bash
+
+set -e
+
+SCRIPT_DIR=$(cd `dirname $0` && pwd)
+cd $SCRIPT_DIR
+
+source config.avd_libvoaac
+
+rm -rf ./_install
+
+if [ ! -d "$VOAAC_DIR/.git" ]; then
+    rm -rf "$VOAAC_DIR"
+    git clone "$VOAAC_REPO" "$VOAAC_DIR"
+fi
+git -C "$VOAAC_DIR" checkout -q -f "$VOAAC_COMMIT"
+git -C "$VOAAC_DIR" clean -q -fdx
+
+make clean

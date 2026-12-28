@@ -1,7 +1,9 @@
 # avd: the camera's main program (video, audio, fshare, ISP, day/night, motion, PTZ)
-# Built with the MPP SDK of src/avd_libmpp (sources and staging), linked statically.
+# Built with the MPP SDK of src/avd_libmpp (sources and staging) and the AAC encoder of
+# src/avd_libvoaac, linked statically.
 
 LIBMPP  ?= ../../avd_libmpp
+LIBVOAAC ?= ../../avd_libvoaac/_install
 MW      := $(LIBMPP)/softwinner/eyesee-mpp/middleware/sun8iw19p1
 SP      := $(LIBMPP)/softwinner/eyesee-mpp/system/public
 STAGING := $(LIBMPP)/_install
@@ -14,22 +16,23 @@ STRIP := $(CROSS_COMPILE)strip
 
 CFLAGS := -Os -pipe -mcpu=cortex-a7 -mfpu=neon-vfpv4 -mfloat-abi=hard -Wall \
     -DAWCHIP=0x1817 -DMPPCFG_VI=1 -DMPPCFG_VENC=1 -DMPPCFG_AEC=1 -DMPPCFG_ANS=1 \
-    -I$(STAGING)/usr/include \
+    -I$(STAGING)/usr/include -I$(LIBVOAAC)/include \
     -I$(SP)/include -I$(SP)/include/utils -I$(SP)/include/kernel-headers \
     -I$(MW)/include -I$(MW)/include/utils -I$(MW)/include/media \
     -I$(MW)/media/include/utils -I$(MW)/media/include/component \
     -I$(MW)/media/LIBRARY/libisp/include -I$(MW)/media/LIBRARY/libisp/include/V4l2Camera \
     -I$(MW)/media/LIBRARY/libisp/isp_tuning -I$(MW)/media/LIBRARY/libcedarc/include
 
-# Same static libraries as sample_virvi2venc (MPP linked statically)
-STATIC_LIBS := aw_mpp media_utils cedarx_aencoder aacenc mp3enc adecoder vencoder venc_codec \
+# Same static libraries as sample_virvi2venc (MPP linked statically), without its audio
+# encoders aacenc (FAAC) and mp3enc (LAME): see aac.c
+STATIC_LIBS := aw_mpp media_utils cedarx_aencoder adecoder vencoder venc_codec \
     venc_base MemAdapter VE cdc_base ISP isp_dev isp_ini iniparser isp_ae isp_af isp_afs \
     isp_awb isp_base isp_gtm isp_iso isp_math isp_md isp_pltm isp_rolloff cedarxstream ion Aec Ans
 
 # Dynamic libraries of the camera (/home/qigan/lib, /usr/lib, /lib).
 SHARED_LIBS := asound dl rt pthread m
 
-LDFLAGS := -L$(MPPLIB) -L$(STAGING)/usr/lib -Wl,-rpath-link=$(STAGING)/usr/lib \
+LDFLAGS := $(LIBVOAAC)/lib/libvo-aacenc.a -L$(MPPLIB) -L$(STAGING)/usr/lib -Wl,-rpath-link=$(STAGING)/usr/lib \
     -Wl,-Bstatic -Wl,--start-group $(addprefix -l,$(STATIC_LIBS)) -Wl,--end-group \
     -Wl,-Bdynamic $(addprefix -l,$(SHARED_LIBS)) -Wl,--wrap=printf
 
@@ -39,7 +42,7 @@ LDFLAGS := -L$(MPPLIB) -L$(STAGING)/usr/lib -Wl,-rpath-link=$(STAGING)/usr/lib \
 NPU_OBJS := npu/netcore.o npu/nn.o npu/port.o $(patsubst %.c,%.o,$(wildcard npu/fw/*.c))
 NPU_CFLAGS := -std=gnu11 -DDLA_2_CONFIG -include npu/compat.h -Inpu/inc -Inpu/fw/include -Inpu/fw -Wno-unused
 
-OBJS := avd.o fshare.o log.o daynight.o json.o config.o motion.o track.o audio.o sound.o osd.o snapshot.o ai.o \
+OBJS := avd.o fshare.o log.o daynight.o json.o config.o motion.o track.o audio.o aac.o sound.o osd.o snapshot.o ai.o \
     $(NPU_OBJS)
 
 all: avd
