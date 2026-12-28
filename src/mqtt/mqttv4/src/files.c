@@ -1,18 +1,22 @@
 #include "files.h"
 
-int findFile(char *dirname, char *dir, char *filestart)
+/* Append to output the mp4 files of dir with name starting with filestart (max files);
+   return the number of files */
+static int findFiles(char *output, char *dir, char *filestart, int max)
 {
+    int num = 0;
+    char *name;
     DIR *dp;
     struct dirent *entry;
     struct stat statbuf;
 
     if((dp = opendir(dir)) == NULL) {
         fprintf(stderr, "Cannot open directory: %s\n", dir);
-        return -2;
+        return 0;
     }
 
     chdir(dir);
-    while((entry = readdir(dp)) != NULL) {
+    while((num < max) && ((entry = readdir(dp)) != NULL)) {
         lstat(entry->d_name, &statbuf);
         if(S_ISDIR(statbuf.st_mode)) {
             /* Found a directory, but ignore . and .. */
@@ -21,22 +25,12 @@ int findFile(char *dirname, char *dir, char *filestart)
                 continue;
         } else {
             if ((strlen(entry->d_name) >= 4) && (strcmp(&(entry->d_name[strlen(entry->d_name) - 4]), ".mp4") == 0)) {
-                if (strlen(entry->d_name) == 14) {
-                    if (strncmp(&(entry->d_name[2]), filestart, strlen(filestart)) == 0) {
-                        strcpy(dirname, entry->d_name);
-                        chdir("..");
-                        closedir(dp);
-
-                        return 0;
-                    }
-                } else {
-                    if (strncmp(entry->d_name, filestart, strlen(filestart)) == 0) {
-                        strcpy(dirname, entry->d_name);
-                        chdir("..");
-                        closedir(dp);
-
-                        return 0;
-                    }
+                // Skip the 2 letters before the time, if present
+                name = entry->d_name;
+                if (strlen(name) == 14) name += 2;
+                if (strncmp(name, filestart, strlen(filestart)) == 0) {
+                    sprintf(output + strlen(output), "\"%s/%s\", ", dir, entry->d_name);
+                    num++;
                 }
             }
         }
@@ -44,7 +38,7 @@ int findFile(char *dirname, char *dir, char *filestart)
     chdir("..");
     closedir(dp);
 
-    return -1;
+    return num;
 }
 
 int getMp4Files(char *output, int gmt, int limit, time_t startTime, time_t endTime)
@@ -53,11 +47,10 @@ int getMp4Files(char *output, int gmt, int limit, time_t startTime, time_t endTi
     struct tm *timeinfo;
     char sDir[15];
     char sFile[13];
-    char sFilename[1024];
     char s8601date[64];
     char s8601date_z[8];
     int i;
-    int fileFound = 0;
+    int num = 0;
 
     chdir(RECORD_PATH);
 
@@ -89,10 +82,10 @@ int getMp4Files(char *output, int gmt, int limit, time_t startTime, time_t endTi
     sprintf(output + strlen(output), "\"%s%c%c%c:%c%c\",\n\"files\":[ ", s8601date,
             s8601date_z[0], s8601date_z[1], s8601date_z[2], s8601date_z[3], s8601date_z[4]);
 
-    // One directory and one name for each minute, from the last to the first;
-    // a minute without files is skipped
+    // All the files of each minute, from the last to the first; a minute without
+    // files is skipped
     rawtime = endTime;
-    for (i = 0; (i < limit) && (rawtime >= (startTime - 60)); i++) {
+    for (i = 0; (i < limit) && (num < limit) && (rawtime >= (startTime - 60)); i++) {
         if (gmt == 1) {
             // Use gmt time to read record directories
             timeinfo=gmtime(&rawtime);
@@ -104,15 +97,12 @@ int getMp4Files(char *output, int gmt, int limit, time_t startTime, time_t endTi
             timeinfo->tm_mon + 1, timeinfo->tm_mday, timeinfo->tm_hour);
         sprintf(sFile, "%02dM", timeinfo->tm_min);
 
-        if (findFile(sFilename, sDir, sFile) == 0) {
-            fileFound = 1;
-            sprintf(output + strlen(output), "\"%s/%s\", ", sDir, sFilename);
-        }
+        num += findFiles(output, sDir, sFile, limit - num);
 
         rawtime-=60;
     }
 
-    if (fileFound) {
+    if (num > 0) {
         output[strlen(output)-2] = ' ';
         output[strlen(output)-1] = '\0';
     }
