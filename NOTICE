@@ -19,6 +19,15 @@ Files of this project with a GPLv3 header (Copyright roleo, Copyright (c)
 - src/mqtt (mqttv4): GPLv3 (src/mqtt/mqttv4/LICENSE.md),
   Copyright (c) 2019 Davide Maggioni, Copyright (c) 2026 roleo
 
+Web interface:
+
+- src/www (pages, scripts, style sheets and cgi-bin): GPLv3
+  (licenses/GPL-3.0.txt), even if its files have no license header. It is based
+  on the web interface of yi-hack-v4 (https://github.com/TheCrypt0/yi-hack-v4),
+  Copyright (c) 2018-2019 Davide Maggioni and the contributors of yi-hack-v4,
+  modified by roleo and the contributors of yi-hack-Allwinner-v2 and of this
+  project. The third-party files listed below keep their own license.
+
 The programs linked with wolfSSL and wolfMQTT (GPLv3) are distributed, as
 binaries, under the GPLv3, even if their own sources are MIT: mqtt-config,
 mqttv4, wget_tls.

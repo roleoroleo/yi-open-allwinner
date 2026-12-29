@@ -343,6 +343,8 @@ If the camera still won't start, try the "Unbrick the cam" procedure https://git
 ## License
 [MIT](https://choosealicense.com/licenses/mit/)
 
+The web interface (`src/www`) is based on [yi-hack-v4](https://github.com/TheCrypt0/yi-hack-v4) and is released under the [GPLv3](https://choosealicense.com/licenses/gpl-3.0/).
+
 Some programs and libraries included in the firmware have other licenses (GPL, LGPL, Apache 2.0, BSD, ...), and some parts are not open source (Allwinner libraries, ISP tunings of the stock firmware): see [NOTICE](NOTICE) and the texts in [licenses](licenses).
 
 ## DISCLAIMER
