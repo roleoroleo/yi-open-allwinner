@@ -1,0 +1,8 @@
+#!/bin/bash
+
+set -e
+
+LIBMAIN_PATH=/opt/yi/toolchain-sunxi-musl/toolchain
+
+# no options, it would connect to the broker: check only that libraries and symbols are found
+qemu-arm-static -L $LIBMAIN_PATH -E LD_LIBRARY_PATH=../libwolf_01_ssl/_install/lib/:../libwolf_02_mqtt/_install/lib/ $LIBMAIN_PATH/lib/ld-musl-armhf.so.1 --list ./_install/bin/mqtt-config

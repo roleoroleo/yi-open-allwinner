@@ -1,0 +1,7 @@
+#!/bin/bash
+
+set -e
+
+LIBMAIN_PATH=/opt/yi/toolchain-sunxi-musl/toolchain
+
+qemu-arm-static -L $LIBMAIN_PATH -E LD_LIBRARY_PATH=../libwolf_01_ssl/_install/lib/ ./_install/bin/wget_tls 2>&1 | grep 'usage'

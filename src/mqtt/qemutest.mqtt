@@ -1,0 +1,8 @@
+#!/bin/bash
+
+set -e
+
+LIBMAIN_PATH=/opt/yi/toolchain-sunxi-musl/toolchain
+
+# no help option: a wrong option ends it before it starts
+qemu-arm-static -L $LIBMAIN_PATH -E LD_LIBRARY_PATH=../libwolf_01_ssl/_install/lib/:../libwolf_02_mqtt/_install/lib/ ./_install/bin/mqttv4 --help | grep 'Wrong arguments'

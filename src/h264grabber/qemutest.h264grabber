@@ -1,0 +1,7 @@
+#!/bin/bash
+
+set -e
+
+LIBMAIN_PATH=/opt/yi/toolchain-sunxi-musl/toolchain
+
+qemu-arm-static -L $LIBMAIN_PATH -E LD_LIBRARY_PATH=./_install/lib/ ./_install/bin/h264grabber -h 2>&1 | grep 'Usage'
