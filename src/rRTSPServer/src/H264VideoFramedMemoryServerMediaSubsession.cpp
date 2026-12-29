@@ -1,6 +1,11 @@
 /*
  * Copyright (c) 2026 roleo.
  *
+ * Based on H264VideoFileServerMediaSubsession of live555 (liveMedia), modified by roleo.
+ * Copyright (c) 1996-2026 Live Networks, Inc. All rights reserved.
+ * live555 is released under the GNU Lesser General Public License, version 3
+ * or later; this modified version under the GNU General Public License below.
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, version 3.

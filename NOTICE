@@ -14,7 +14,7 @@ Files of this project with a GPLv3 header (Copyright roleo, Copyright (c)
 - src/rRTSPServer: the program is linked with live555 2026.01.12 (LGPLv3,
   Copyright (c) 1996-2026 Live Networks, Inc., http://www.live555.com),
   modified by the patches in that directory, and some of its files are based on
-  classes of live555 (liveMedia)
+  classes of live555 (liveMedia): see their headers
 
 - src/mqtt (mqttv4): GPLv3 (src/mqtt/mqttv4/LICENSE.md),
   Copyright (c) 2019 Davide Maggioni, Copyright (c) 2026 roleo
