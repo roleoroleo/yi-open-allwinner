@@ -60,11 +60,17 @@ Third-party code linked into the binaries:
   Copyright (c) 2003 Bitstream, Inc. (Bitstream Vera license); the DejaVu
   changes are in the public domain (licenses/dejavu.txt)
 
-Third-party library used only to link avd and talkd, not in the releases:
+Third-party files used only to build avd and talkd, not in the releases:
 
 - libasound of alsa-lib 1.1.4.1 (https://www.alsa-project.org), taken from the
   camera, and its headers: src/avd_libmpp/lib, src/avd_libmpp/alsa
   LGPL 2.1 (licenses/LGPL-2.1.txt)
+
+- user headers of the Linux kernel 4.9.118:
+  src/avd_libmpp/kernel-headers.tar.xz, made with "make headers_install" from the
+  sources of https://github.com/roleoroleo/yi_cam_kernel
+  GPL 2.0 with the Linux-syscall-note exception (licenses/GPL-2.0.txt); the
+  headers with a different license say it in the file
 
 Allwinner libraries (NOT open source, not in this repository):
 
