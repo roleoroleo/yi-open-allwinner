@@ -1,0 +1,24 @@
+diff --git a/eyesee-mpp/middleware/sun8iw19p1/media/LIBRARY/libisp/tina.mk b/eyesee-mpp/middleware/sun8iw19p1/media/LIBRARY/libisp/tina.mk
+index cf28142..7b4d5de 100755
+--- a/eyesee-mpp/middleware/sun8iw19p1/media/LIBRARY/libisp/tina.mk
++++ b/eyesee-mpp/middleware/sun8iw19p1/media/LIBRARY/libisp/tina.mk
+@@ -23,7 +23,6 @@ all:
+ 	make -C isp_cfg               -f tina.mk all
+ 	make -C isp_dev               -f tina.mk all
+ 	make -C .                     -f tina_libISP.mk all
+-	make -C tuning_app			  -f tina.mk all
+ #	make -f isp_server.mk          all
+ 	@echo build eyesee-mpp-middleware-libISP done!
+ 
+diff --git a/eyesee-mpp/middleware/sun8iw19p1/tina.mk b/eyesee-mpp/middleware/sun8iw19p1/tina.mk
+index ac8d3c8..8d218c7 100755
+--- a/eyesee-mpp/middleware/sun8iw19p1/tina.mk
++++ b/eyesee-mpp/middleware/sun8iw19p1/tina.mk
+@@ -98,7 +98,6 @@ endif
+ 	make -C media -f tina.mk                                      all
+ #	make -C media/isp_tool                              all
+ 	make -C media -f tina_mpp_static.mk                 all
+-	make -C sample/configfileparser -f tina.mk                    all
+ #	make -C sample/sample_adec -f tina.mk               all
+ #	make -C sample/sample_aenc -f tina.mk               all
+ #	make -C sample/sample_ai -f tina.mk                 all

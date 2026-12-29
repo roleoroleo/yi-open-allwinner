@@ -21,15 +21,10 @@ ln -sf libasound.so.2.0.0 "$STAGING/usr/lib/libasound.so"
 # user headers of the camera kernel (4.9.118, headers_install of the rebuilt kernel)
 tar xJf ./kernel-headers.tar.xz -C "$STAGING"
 
-# liblog/libion/libcutils/libcdx_*/libglog: the .so of the camera, only to link
-cp -f ./lib/*.so ./lib/libglog.so.0.0.0 "$STAGING/usr/lib/"
-ln -sf libglog.so.0.0.0 "$STAGING/usr/lib/libglog.so.0"
-ln -sf libglog.so.0.0.0 "$STAGING/usr/lib/libglog.so"
-
-# system: libion and libcutils static (some tina.mk link them with -Bstatic)
+# system: libion and libcutils, only static (their .so need liblog of the camera)
 P="$SW/system/public"
 for D in libion libcutils; do
-    $MK -C "$P/$D" -f tina.mk MPPCFG_COMPILE_DYNAMIC_LIB=N all
+    $MK -C "$P/$D" -f tina.mk $D.a
     cp -f "$P/$D"/*.a "$MPP_LIB/"
 done
 # the samples link libhwdisplay even without VO: empty archive
