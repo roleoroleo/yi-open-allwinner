@@ -1,0 +1,135 @@
+yi-open-allwinner is released under the MIT License (see LICENSE), except for the
+files and programs listed below. When a source file has a license header, the
+header prevails.
+
+The texts of the licenses are in the folder "licenses".
+
+Files of this project with a GPLv3 header (Copyright roleo, Copyright (c)
+2018-2019 Davide Maggioni where indicated):
+
+- scripts: cleanup.sh, common.sh, compile.sh, pack_fw.all.sh, pack_fw.sh
+  (from yi-hack-v4, https://github.com/TheCrypt0/yi-hack-v4)
+- src/h264grabber
+- src/ipc_cmd: ipc_cmd.c, ipc_cmd.h, ipc2file.c, ipc2file.h
+- src/rRTSPServer: the program is linked with live555 2026.01.12 (LGPLv3,
+  Copyright (c) 1996-2026 Live Networks, Inc., http://www.live555.com),
+  modified by the patches in that directory, and some of its files are based on
+  classes of live555 (liveMedia)
+
+- src/mqtt (mqttv4): GPLv3 (src/mqtt/mqttv4/LICENSE.md),
+  Copyright (c) 2019 Davide Maggioni, Copyright (c) 2026 roleo
+
+The programs linked with wolfSSL and wolfMQTT (GPLv3) are distributed, as
+binaries, under the GPLv3, even if their own sources are MIT: mqtt-config,
+mqttv4, wget_tls.
+
+Third-party code linked into the binaries:
+
+- vo-aacenc (VisualOn AAC encoder), src/avd_libvoaac, linked into avd
+  https://github.com/mstorsjo/vo-aacenc, commit a277487
+  Copyright (C) 2003-2010 The Android Open Source Project / VisualOn
+  Apache License 2.0 (licenses/Apache-2.0.txt, licenses/vo-aacenc-NOTICE.txt)
+
+- NVDLA firmware, src/avd_main/avd/npu/fw, linked into avd
+  https://github.com/nvdla/sw, commit 79538ba
+  Copyright (c) 2017-2019, NVIDIA CORPORATION. All rights reserved.
+  BSD 3-Clause (licenses/nvdla.txt)
+
+- NPU runtime of y623-mainline, src/avd_main/avd/npu, linked into avd
+  Copyright (C) 2026 the y623-mainline contributors
+  BSD Zero Clause License (licenses/y623-mainline.txt)
+
+- WebRTC echo cancellation and noise suppression (libAec, libAns of the
+  Allwinner SDK), linked into avd
+  Copyright (c) 2011, The WebRTC project authors. All rights reserved.
+  BSD 3-Clause (licenses/webrtc.txt)
+
+- iniparser (in the Allwinner SDK), linked into avd
+  Copyright (c) 2000-2011 by Nicolas Devillard, MIT (licenses/iniparser.txt)
+
+- DejaVu Sans, as bitmaps in src/avd_main/avd/font_text.h
+  Copyright (c) 2003 Bitstream, Inc. (Bitstream Vera license); the DejaVu
+  changes are in the public domain (licenses/dejavu.txt)
+
+Third-party library used only to link avd and talkd, not in the releases:
+
+- libasound of alsa-lib 1.1.4.1 (https://www.alsa-project.org), taken from the
+  camera, and its headers: src/avd_libmpp/lib, src/avd_libmpp/alsa
+  LGPL 2.1 (licenses/LGPL-2.1.txt)
+
+Allwinner libraries (NOT open source, not in this repository):
+
+- avd is linked with the media libraries (MPP) of the Allwinner "eyesee-mpp"
+  SDK, Copyright Allwinner Technology Co., Ltd., downloaded during the build from
+  https://github.com/lindenis-org/lindenis-v833-softwinner, commit 834a5af, and
+  modified by the patches in src/avd_libmpp/patch. The SDK has no license text.
+  A part of it is available only as compiled libraries: the ISP algorithms
+  (isp_ae, isp_awb, ...) and the video encoder.
+  It is not covered by the license of this project: it belongs to its owners.
+
+ISP tunings (NOT open source):
+
+- sysroot/<model>/yi-hack/etc/isp: day.bin and night.bin are the image quality
+  settings of the stock firmware of each camera. They belong to their owners and
+  are included only to run on the same cameras.
+
+Kernel module of the NPU:
+
+- sysroot/<model>/yi-hack/lib/modules/npu/sun8i_npu_bsp.ko: GPLv2.
+  Source: https://github.com/roleoroleo/yi_cam_kernel,
+  kernel/patches/0009-sun8i-npu-bsp.patch
+
+Network of the AI detection:
+
+- src/avd_main/npu_data/pav_320x192.nnp: YOLOX network (https://github.com/
+  Megvii-BaseDetection/YOLOX, Copyright (c) 2021-2022 Megvii Inc., Apache License
+  2.0) trained by this project on the COCO dataset (https://cocodataset.org,
+  annotations under CC BY 4.0).
+
+Third-party files of the web interface, src/www/httpd/htdocs:
+
+- jQuery 3.6.0, Copyright OpenJS Foundation and other contributors, MIT
+  (licenses/jquery.txt)
+- normalize.css 8.0.1, Copyright Nicolas Gallagher and Jonathan Neal, MIT
+  (licenses/normalize.css.txt)
+- Skeleton 2.0.4, Copyright (c) 2011-2014 Dave Gamache, MIT
+  (licenses/skeleton.txt)
+- js/utils.js: String.format comes from LuCI (https://github.com/openwrt/luci),
+  Apache License 2.0
+- img/arrow-*.png: Material Design Icons (https://pictogrammers.com), Apache
+  License 2.0
+
+Programs and libraries of other projects in the release archives, each under its
+own license:
+
+  Program                    License       Text in "licenses"
+  busybox 1.36.1             GPLv2         GPL-2.0.txt, busybox-bzip2.txt
+  wolfSSL 5.9.2              GPLv3         GPL-3.0.txt
+  wolfMQTT 2.1.0             GPLv3         GPL-3.0.txt
+  onvif_simple_server        GPLv3         GPL-3.0.txt
+    ezxml                    MIT           ezxml.txt
+    json-c 0.18              MIT           json-c.txt
+    zlib 1.3.2               zlib          zlib.txt
+  mjpeg-avi (avimake)        GPLv3         GPL-3.0.txt
+  live555 2026.01.12         LGPLv3        LGPL-3.0.txt, GPL-3.0.txt
+  dropbear 2026.91           MIT style     dropbear.txt
+  sftp-server of OpenSSH     BSD style     openssh.txt
+  pure-ftpd                  ISC style     pure-ftpd.txt
+  mdnsd                      BSD 3-Clause  mdnsd.txt
+  jq 1.8.1                   MIT           jq.txt
+    oniguruma                BSD 2-Clause  oniguruma.txt
+  go2rtc 1.9.15              MIT           go2rtc.txt
+  CA certificates of Mozilla (cacert.pem, from https://curl.se)
+                             MPL 2.0       MPL-2.0.txt
+
+go2rtc also contains the Go modules listed in its go.mod file
+(https://github.com/AlexxIT/go2rtc), each under its own license.
+
+Source code of the GPL and LGPL programs: this repository, at the tag or commit
+written in yi-hack/version (https://github.com/roleoroleo/yi-open-allwinner). It
+contains the sources of the programs of this project, the submodules, the patches
+and the scripts to build them. For the other programs, src/<name>/init.<name>
+downloads the original sources of the version listed above.
+
+The stock firmware of the cameras (kernel, drivers, Allwinner and Yi libraries)
+is not part of this project and is not covered by its license.

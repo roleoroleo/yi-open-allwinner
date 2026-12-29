@@ -1,6 +1,6 @@
-yi_open_allwinner is a custom firmware (completely open source) for the Allwinner-based Yi Camera platform (V831 SoC, sun8iw19p1), derived from [yi-hack-Allwinner-v2](https://github.com/roleoroleo/yi-hack-Allwinner-v2).
+yi_open_allwinner is a custom firmware for the Allwinner-based Yi Camera platform (V831 SoC, sun8iw19p1), with open source programs in place of the Yi applications, derived from [yi-hack-Allwinner-v2](https://github.com/roleoroleo/yi-hack-Allwinner-v2).
 
-This version replaces the Yi applications. The stock programs are no longer started: video, audio, detection, recording and the speaker are handled by new open source programs, and all the settings are in a single file, `yi-hack/etc/system.json`. There is no Yi cloud and the Yi app can't be used: the camera is managed through the web interface, RTSP, ONVIF and MQTT.
+This version replaces the Yi applications. The stock programs are no longer started: video, audio, detection, recording and the speaker are handled by the programs of this project, whose source code is in this repository (the Allwinner libraries they use are in part closed source, see [License](#license)), and all the settings are in a single file, `yi-hack/etc/system.json`. There is no Yi cloud and the Yi app can't be used: the camera is managed through the web interface, RTSP, ONVIF and MQTT.
 
 It's compatible with both Allwinner and Allwinner-v2: same cpu but different flash layout.
 
@@ -343,7 +343,11 @@ If the camera still won't start, try the "Unbrick the cam" procedure https://git
 ## License
 [MIT](https://choosealicense.com/licenses/mit/)
 
+Some programs and libraries included in the firmware have other licenses (GPL, LGPL, Apache 2.0, BSD, ...), and some parts are not open source (Allwinner libraries, ISP tunings of the stock firmware): see [NOTICE](NOTICE) and the texts in [licenses](licenses).
+
 ## DISCLAIMER
+This is an independent project: it is not affiliated with, endorsed by or supported by Yi, Kami or Allwinner. The names and trademarks belong to their respective owners and are used only to identify the compatible cameras and hardware.
+
 **NOBODY BUT YOU IS RESPONSIBLE FOR ANY USE OR DAMAGE THIS SOFTWARE MAY CAUSE. THIS IS INTENDED FOR EDUCATIONAL PURPOSES ONLY. USE AT YOUR OWN RISK.**
 
 ## Donation
